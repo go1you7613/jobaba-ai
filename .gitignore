@@ -1,0 +1,17 @@
+.DS_Store
+**/.DS_Store
+
+.venv/
+.playwright-cli/
+.gstack/
+.superpowers/
+.claude/
+00_sources/
+
+node_modules/
+dist/
+build/
+
+*.pdf
+*.xlsx
+*.log

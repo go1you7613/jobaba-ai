@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-RESUME-WRITE | 이력서 작성 AI 확장</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../js/resume-write-ai.tailwind.js"></script>
+  <link rel="stylesheet" href="../css/resume-write-ai.css">
+</head>
+<body class="bg-white text-slate-900">
+  <main class="jobaba-mypage-stage min-h-screen">
+    <img class="jobaba-mypage-bg" src="../image/resume-write-mypage-bg.png" alt="" aria-hidden="true">
+    <section class="resume-write-overlay" aria-label="이력서 작성 화면">
+      <aside class="grid gap-4 illust-card bg-gradient-to-br from-white via-geek-50 to-[#f6ffed] p-4 md:grid-cols-[1.15fr_0.85fr] md:p-4" aria-label="AI 이력서 작성 안내">
+        <div class="flex flex-col justify-center">
+          <span class="mb-2 inline-flex w-fit rounded-full bg-geek-100 px-3 py-1 text-xs font-extrabold text-geek-700">JOBABA AI</span>
+          <h2 class="text-xl font-extrabold leading-snug text-slate-950">잡아바 AI와 함께 이력서를 빠르고 편리하게 작성할 수 있어요.</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">잡아바 AI의 안내에 따라 수준 높은 이력서를 작성해 봅시다. 회원정보와 기존 이력서, 사용자가 직접 업로드한 문서를 바탕으로 부족한 항목을 함께 채울 수 있습니다.</p>
+          <button class="illust-btn-primary mt-4 h-10 w-fit rounded-full bg-geek-600 px-6 text-sm font-extrabold text-white transition hover:bg-geek-700" id="openAiWorkspace" type="button">AI 이력서 작성 시작하기</button>
+        </div>
+        <div class="ant-illustration border border-white/70 shadow-inner">
+          <svg viewBox="0 0 520 260" role="img" aria-label="AI 이력서 작성 일러스트">
+            <defs>
+              <linearGradient id="docGrad" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset="1" stop-color="#f6ffed"/>
+              </linearGradient>
+              <linearGradient id="botGrad" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#52c41a"/>
+                <stop offset="1" stop-color="#95de64"/>
+              </linearGradient>
+            </defs>
+            <circle cx="432" cy="58" r="44" fill="#ffd666" opacity=".55"/>
+            <circle cx="72" cy="201" r="38" fill="#b7eb8f" opacity=".48"/>
+            <rect x="72" y="42" width="210" height="176" rx="20" fill="url(#docGrad)" stroke="#b7eb8f" stroke-width="2"/>
+            <rect x="104" y="75" width="115" height="14" rx="7" fill="#52c41a" opacity=".92"/>
+            <rect x="104" y="108" width="146" height="10" rx="5" fill="#8fba8f"/>
+            <rect x="104" y="132" width="112" height="10" rx="5" fill="#b7d9b7"/>
+            <rect x="104" y="162" width="136" height="28" rx="14" fill="#f6ffed" stroke="#95de64"/>
+            <path d="M297 73c44-26 99-18 123 18 24 35 7 83-38 108-44 25-99 18-123-18-23-35-6-83 38-108z" fill="#ffffff" opacity=".84"/>
+            <rect x="320" y="84" width="94" height="82" rx="28" fill="url(#botGrad)"/>
+            <circle cx="350" cy="122" r="7" fill="#fff"/>
+            <circle cx="385" cy="122" r="7" fill="#fff"/>
+            <rect x="346" y="144" width="44" height="7" rx="4" fill="#d9f7be"/>
+            <path d="M367 84v-24" stroke="#52c41a" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="367" cy="50" r="10" fill="#52c41a"/>
+            <rect x="292" y="180" width="158" height="44" rx="16" fill="#fff" stroke="#95de64"/>
+            <rect x="316" y="197" width="74" height="10" rx="5" fill="#52c41a"/>
+          </svg>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="fixed inset-0 z-50 hidden flex-col items-center justify-center gap-2 bg-slate-950/55 p-3 md:p-6" id="workspaceOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="flex w-full max-w-[1280px] flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 px-5 py-2 md:flex-row md:items-center md:justify-between">
+      <strong class="text-xs font-extrabold text-slate-400">프로토타입 컨트롤</strong>
+      <div class="flex flex-wrap gap-1.5">
+        <button class="proto-btn h-8 rounded-full border border-geek-200 bg-geek-50 px-3 text-xs font-extrabold text-geek-700" id="showStart" type="button">작성 방식 선택</button>
+        <button class="proto-btn h-8 rounded-full border border-geek-200 bg-geek-50 px-3 text-xs font-extrabold text-geek-700" data-user-state="existing" type="button">기존 이력서 있음</button>
+        <button class="proto-btn h-8 rounded-full border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-700" data-user-state="first" type="button">이력서 작성 처음</button>
+        <button class="proto-btn h-8 rounded-full border border-geek-200 bg-geek-50 px-3 text-xs font-extrabold text-geek-700" data-job-state="has" type="button">희망직무 있음</button>
+        <button class="proto-btn h-8 rounded-full border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-700" data-job-state="none" type="button">희망직무 없음</button>
+      </div>
+    </div>
+
+    <section class="capture-shell illust-modal flex min-h-0 w-full max-w-[1280px] flex-1 flex-col overflow-hidden rounded-2xl bg-white">
+      <header class="flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3 md:px-7">
+        <div>
+          <h1 class="ko-keep text-xl font-extrabold leading-snug text-slate-950 sm:text-2xl" id="modalTitle">잡아바 AI가 회원님이 이력서 작성을 도와드립니다.</h1>
+          <p class="mt-1 max-w-2xl text-sm leading-5 text-slate-500" id="modalSubtitle">작성 방식을 선택한 뒤, 항목별로 확인하며 이력서 초안을 완성합니다.</p>
+        </div>
+        <button class="proto-btn grid h-10 w-10 shrink-0 place-items-center rounded-full text-2xl leading-none text-slate-500 transition hover:bg-slate-100" id="closeAiWorkspace" type="button" aria-label="닫기">×</button>
+      </header>
+
+      <div class="capture-body min-h-0 flex-1 bg-slate-100">
+        <div class="scenario-scroll h-full p-3 md:p-4" id="scenarioView">
+          <div class="mx-auto grid max-w-[1280px] gap-3">
+            <section class="illust-card grid gap-4 p-4 md:grid-cols-[1fr_240px]">
+              <div>
+                <h2 class="ko-keep text-2xl font-extrabold leading-snug text-slate-950" id="helloTitle">홍길동 님 안녕하세요. 이미 작성하신 이력서가 3건 있으시네요.</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-600" id="helloCopy">새 이력서를 처음부터 작성하거나, 기존 이력서를 바탕으로 개선하거나, 작성해 둔 문서를 직접 업로드해 새 이력서로 만들 수 있습니다.</p>
+              </div>
+              <div class="ant-illustration min-h-[120px]">
+                <svg viewBox="0 0 360 220" role="img" aria-label="작성 방식 선택 일러스트">
+                  <circle cx="285" cy="44" r="32" fill="#ffd666" opacity=".65"/>
+                  <rect x="46" y="38" width="150" height="150" rx="22" fill="#fff" stroke="#b7eb8f" stroke-width="2"/>
+                  <rect x="70" y="68" width="82" height="12" rx="6" fill="#52c41a"/>
+                  <rect x="70" y="101" width="96" height="9" rx="5" fill="#8fba8f"/>
+                  <rect x="70" y="124" width="74" height="9" rx="5" fill="#b7d9b7"/>
+                  <rect x="206" y="74" width="96" height="86" rx="26" fill="#52c41a"/>
+                  <circle cx="235" cy="112" r="7" fill="#fff"/>
+                  <circle cx="272" cy="112" r="7" fill="#fff"/>
+                  <path d="M220 171h78" stroke="#389e0d" stroke-width="10" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </section>
+
+            <div class="grid gap-3 md:grid-cols-2" id="firstUserChoices">
+              <article class="illust-card p-3">
+                <h3 class="text-base font-extrabold">처음부터 이력서 작성하기</h3>
+                <p class="mt-2 min-h-[36px] text-sm leading-5 text-slate-600">저와 같이 처음부터 이력서를 작성할 수 있습니다. 쉽고 빠르게 작성하실 수 있게 도와드릴게요.</p>
+                <button class="illust-btn-primary mt-2 h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-start-workspace type="button">선택</button>
+              </article>
+              <article class="illust-card p-3">
+                <h3 class="text-base font-extrabold">작성한 이력서 문서 업로드하기</h3>
+                <p class="mt-2 min-h-[36px] text-sm leading-5 text-slate-600">작성해 두신 이력서를 직접 업로드해 주시면 분석해서 내용을 채워드리고 부족한 부분을 저와 같이 채울 수 있습니다.</p>
+                <button class="mt-2 h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-upload-resume type="button">파일선택</button>
+              </article>
+            </div>
+
+            <div class="grid gap-3" id="existingUserChoices">
+              <div class="grid gap-3 md:grid-cols-2">
+                <article class="illust-card p-3">
+                  <h3 class="text-base font-extrabold">새로운 이력서 작성하기</h3>
+                  <p class="mt-2 min-h-[36px] text-sm leading-5 text-slate-600">저와 같이 새로운 이력서를 작성할 수 있습니다. 쉽고 빠르게 작성하실 수 있게 도와드릴게요.</p>
+                  <button class="mt-2 h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-start-workspace type="button">선택</button>
+                </article>
+                <article class="illust-card p-3">
+                  <h3 class="text-base font-extrabold">작성한 이력서 문서 업로드해서 새로 작성하기</h3>
+                  <p class="mt-2 min-h-[36px] text-sm leading-5 text-slate-600">작성해 두신 이력서를 직접 업로드해 주시면 분석해서 내용을 채워드리고 부족한 부분을 저와 같이 채울 수 있습니다.</p>
+                  <button class="mt-2 h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-upload-resume type="button">파일선택</button>
+                </article>
+              </div>
+
+              <section class="illust-card p-3">
+                <h3 class="text-base font-extrabold">기존 이력서를 바탕으로 작성하기</h3>
+                <p class="mt-1 text-sm leading-5 text-slate-600">선택한 이력서를 불러와 AI가 개선할 항목을 제안합니다. 확정 전에는 기존 이력서 원본을 변경하지 않습니다.</p>
+                <div class="mt-2 grid gap-2 md:grid-cols-3">
+                  <div class="illust-card-sm bg-[#fafff5] p-2.5">
+                    <div>
+                      <strong class="block text-sm font-extrabold">공공기관 행정지원 이력서</strong>
+                      <span class="mt-1 block text-xs font-semibold text-slate-500">최근 수정 2026.05.28 · 자기소개서 포함</span>
+                    </div>
+                    <button class="illust-btn-primary mt-2 h-8 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-start-workspace type="button">선택</button>
+                  </div>
+                  <div class="illust-card-sm bg-[#fafff5] p-2.5">
+                    <div>
+                      <strong class="block text-sm font-extrabold">콘텐츠 운영 담당자 이력서</strong>
+                      <span class="mt-1 block text-xs font-semibold text-slate-500">최근 수정 2026.04.16 · 경력 2건</span>
+                    </div>
+                    <button class="mt-2 h-8 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-start-workspace type="button">선택</button>
+                  </div>
+                  <div class="illust-card-sm bg-[#fafff5] p-2.5">
+                    <div>
+                      <strong class="block text-sm font-extrabold">청년지원사업 운영 이력서</strong>
+                      <span class="mt-1 block text-xs font-semibold text-slate-500">최근 수정 2026.03.03 · 보완 필요 4건</span>
+                    </div>
+                    <button class="mt-2 h-8 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-start-workspace type="button">선택</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <input class="sr-only" id="resumeUploadInput" type="file" accept=".pdf,.doc,.docx,.hwp,.hwpx,.jpg,.jpeg,.png">
+            <section class="illust-card hidden bg-green-50 p-3 text-green-900" id="uploadCompleteNotice" aria-live="polite">
+              <strong class="block text-base font-extrabold">분석 및 이력서 반영이 완료되었습니다.</strong>
+              <p class="mt-1 text-sm leading-5">확인을 누르시면 이력서 작성을 시작합니다.</p>
+              <p class="mt-1 text-xs font-semibold text-green-700" id="uploadedFileName"></p>
+              <button class="illust-btn-primary mt-3 h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" id="confirmUploadAnalysis" type="button">확인</button>
+            </section>
+          </div>
+        </div>
+
+        <div class="upload-loading-layer hidden" id="uploadLoadingModal" aria-live="assertive" aria-modal="true" role="dialog">
+          <div class="upload-loading-card">
+            <div class="upload-loading-illust" aria-hidden="true">
+              <span class="upload-loading-doc"></span>
+              <span class="upload-loading-bot"></span>
+              <span class="upload-loading-ring"></span>
+            </div>
+            <strong>AI가 업로드 하신 이력서 파일을 분석중입니다.</strong>
+            <p>잠시 기다려 주세요.</p>
+          </div>
+        </div>
+
+        <div class="hidden h-full min-h-0 bg-white md:grid-cols-[280px_minmax(0,1fr)]" id="workspaceView">
+          <aside class="modal-scrollbar min-h-0 overflow-y-auto border-r border-slate-200 bg-slate-50 p-3">
+            <h2 class="mb-3 text-base font-extrabold">작성 항목</h2>
+            <div class="grid gap-1.5" aria-label="이력서 작성 항목">
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl border border-geek-200 bg-geek-50 px-3 text-left text-sm font-extrabold text-geek-700" data-panel="basic" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-geek-600 text-xs text-white">1</span><span>기본정보 확인</span><span class="text-xs">진행중</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="school" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">2</span><span>학력 작성</span><span class="text-xs text-slate-400">대기</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="career" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">3</span><span>경력 작성</span><span class="text-xs text-slate-400">확인 필요</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="activity" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">4</span><span>대외활동</span><span class="text-xs text-slate-400">대기</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="credential" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">5</span><span>교육/자격증/수상/어학능력</span><span class="text-xs text-slate-400">대기</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="preference" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">6</span><span>취업우대/병역</span><span class="text-xs text-slate-400">대기</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="intro" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">7</span><span>자기소개서</span><span class="text-xs text-slate-400">초안</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="hope" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">8</span><span>희망 근무조건</span><span class="text-xs text-slate-400">마지막</span></button>
+              <button class="tab grid min-h-[46px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-xl px-3 text-left text-sm font-extrabold text-slate-700" data-panel="review" type="button"><span class="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs text-white">9</span><span>최종 확인</span><span class="text-xs text-slate-400">대기</span></button>
+            </div>
+          </aside>
+
+          <section class="flex h-full min-h-0 min-w-0 flex-col bg-slate-100">
+            <div class="flex h-full min-h-0 flex-1 flex-col" id="resumeStepView">
+            <div class="border-b border-slate-200 bg-white px-5 py-4">
+              <strong class="block text-lg font-extrabold" id="workspaceGuideTitle">회원정보에 등록된 희망직무를 먼저 확인할게요.</strong>
+              <p class="mt-1 text-sm leading-6 text-slate-500" id="workspaceGuideCopy">희망직무는 AI가 자기소개서와 경력 요약의 방향을 잡는 기준입니다. 등록된 값이 없으면 사용자가 직접 선택해야 합니다.</p>
+            </div>
+
+            <div class="min-h-0 flex-1 overflow-y-auto p-4 modal-scrollbar md:p-5">
+              <section class="content-panel illust-card p-4" id="panel-basic">
+                <h3 class="text-2xl font-extrabold">기본정보 확인</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-600">회원정보와 구직정보에서 가져올 수 있는 값은 먼저 제시하고, 사용자가 수정한 값만 이번 이력서 작성 기준으로 사용합니다.</p>
+
+                <label class="mt-4 block text-sm font-extrabold">이력서 제목 <span class="text-red-500">*</span>
+                  <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" id="workspaceResumeTitle" value="AI 이력서 작성 관련 테스트 입니다.">
+                  <span class="mt-2 block text-xs font-bold leading-5 text-slate-500">최종 확인 미리보기와 기존 이력서 제목에 반영됩니다.</span>
+                </label>
+
+                <div class="job-state mt-4 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800" id="jobHasState">
+                  <strong class="block text-sm font-extrabold">회원정보에 등록된 희망직종이 있습니다.</strong>
+                  <p class="mt-1 text-sm leading-6">홍길동 님이 회원정보에 등록한 희망직종은 <strong id="savedJobName">공공행정 사무지원</strong>입니다. 이 직종을 기준으로 이력서 작성을 시작할까요?</p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <button class="illust-btn-outline h-10 rounded-full bg-white px-4 text-sm font-extrabold text-jobaba-700" id="changeSavedJob" type="button">변경하기</button>
+                  </div>
+                </div>
+
+                <div class="job-state mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900" id="jobNoneState">
+                  <strong class="block text-sm font-extrabold">회원정보에 등록된 희망직종가 없습니다.</strong>
+                  <p class="mt-1 text-sm leading-6">AI가 희망직무를 임의로 정하지 않습니다. 이력서 작성을 위해 희망직종을 직접 선택해 주세요.</p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <button class="illust-btn-primary h-10 rounded-full bg-jobaba-500 px-4 text-sm font-extrabold text-white" id="selectJob" type="button">희망직무 선택하기</button>
+                  </div>
+                </div>
+
+                <div class="mt-4 grid gap-3 md:grid-cols-4">
+                  <div class="block text-sm font-extrabold">이름<span class="illust-readonly mt-2 flex h-10 w-full items-center px-3 text-sm font-normal" aria-label="이름">홍길동</span></div>
+                  <label class="block text-sm font-extrabold">경력 구분<select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal"><option>신입</option><option selected>경력</option></select></label>
+                  <label class="block text-sm font-extrabold">이메일<input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" value="sample@jobaba.kr"></label>
+                  <div class="block text-sm font-extrabold">연락처<span class="illust-readonly mt-2 flex h-10 w-full items-center px-3 text-sm font-normal" aria-label="연락처">010-0000-0000</span></div>
+                </div>
+              </section>
+
+              <section class="content-panel hidden illust-card p-4" id="panel-school">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h3 class="text-2xl font-extrabold">학력 작성</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">학교명, 전공, 졸업상태, 졸업일자는 사용자가 제공한 사실 정보만 반영합니다.</p>
+                  </div>
+                  <button class="illust-btn-primary h-10 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" id="addSchoolEntry" type="button">학력 추가 +</button>
+                </div>
+                <div class="mt-4 grid gap-4" id="schoolEntryList">
+                  <article class="school-entry illust-card-sm bg-geek-50 p-4">
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                      <strong class="text-base font-extrabold text-slate-900">학력 1</strong>
+                      <button class="school-remove proto-btn text-2xl leading-none text-slate-400 transition hover:text-slate-700" type="button" aria-label="학력 항목 삭제">×</button>
+                    </div>
+                    <div class="grid gap-3 md:grid-cols-2">
+                      <label class="block text-sm font-extrabold">학력구분
+                        <select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal">
+                          <option>학력 선택</option>
+                          <option>초졸이하</option>
+                          <option>중졸</option>
+                          <option>고졸</option>
+                          <option selected>대졸(2~3년)</option>
+                          <option>대졸(4년)</option>
+                          <option>석사</option>
+                          <option>박사</option>
+                        </select>
+                      </label>
+                      <label class="block text-sm font-extrabold">학교명
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" value="시립인천대학교">
+                      </label>
+                      <label class="block text-sm font-extrabold">졸업연월
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM" value="2005.12">
+                      </label>
+                      <label class="block text-sm font-extrabold">졸업상태
+                        <select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal">
+                          <option>졸업상태 선택</option>
+                          <option selected>졸업</option>
+                          <option>졸업예정</option>
+                          <option>재학중</option>
+                          <option>중퇴</option>
+                          <option>수료</option>
+                          <option>휴학</option>
+                        </select>
+                      </label>
+                      <label class="block text-sm font-extrabold md:col-span-2">전공
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" value="기계공학과">
+                      </label>
+                    </div>
+                  </article>
+                </div>
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold leading-6 text-amber-900">
+                  AI는 학교명, 전공명, 졸업연월, 졸업상태를 임의로 생성하지 않습니다. 비어 있는 사실 정보는 `추가 입력 필요`로 남깁니다.
+                </div>
+              </section>
+              <section class="content-panel hidden illust-card p-4" id="panel-career">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h3 class="text-2xl font-extrabold">경력 작성</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">회사명과 근무기간은 사용자가 입력한 값만 반영하고, 담당업무와 성과 문구만 제공된 경험을 바탕으로 정리합니다.</p>
+                  </div>
+                  <button class="illust-btn-primary h-10 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" id="addCareerEntry" type="button">경력 추가 +</button>
+                </div>
+                <p class="mt-3 text-sm font-extrabold text-slate-700">총 <span class="text-geek-700" id="careerTotalPeriod">00년 00개월</span></p>
+                <div class="mt-4 grid gap-4" id="careerEntryList">
+                  <article class="career-entry illust-card-sm bg-geek-50 p-4">
+                    <div class="mb-3 flex items-center justify-end">
+                      <button class="career-remove proto-btn text-2xl leading-none text-slate-400 transition hover:text-slate-700" type="button" aria-label="경력 항목 삭제">×</button>
+                    </div>
+                    <div class="grid gap-3 md:grid-cols-2">
+                      <label class="block text-sm font-extrabold">
+                        <span class="flex items-center justify-between gap-3">
+                          <span>회사명</span>
+                          <span class="inline-flex items-center gap-2 text-sm font-extrabold text-slate-800">
+                            <input class="career-private h-4 w-4 accent-green-600" type="checkbox">
+                            회사명 비공개
+                          </span>
+                        </span>
+                        <input class="career-company illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="회사명*" value="잡아바시스템">
+                      </label>
+                      <label class="block text-sm font-extrabold">입사년월
+                        <input class="career-start illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM" value="2021.03">
+                      </label>
+                      <label class="block text-sm font-extrabold">부서명
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="부서명">
+                      </label>
+                      <label class="block text-sm font-extrabold">퇴사년월
+                        <span class="mt-2 flex gap-2">
+                          <input class="career-end illust-input h-10 min-w-0 flex-1 bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM" value="2024.12">
+                          <label class="inline-flex shrink-0 items-center gap-1 text-sm font-extrabold text-geek-700">
+                            <input class="career-current h-4 w-4 accent-green-600" type="checkbox">
+                            재직중
+                          </label>
+                        </span>
+                      </label>
+                      <label class="block text-sm font-extrabold">직급
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="직급입력">
+                      </label>
+                      <label class="block text-sm font-extrabold">연봉
+                        <span class="mt-2 flex items-center gap-2">
+                          <input class="illust-input h-10 min-w-0 flex-1 bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="연봉">
+                          <span class="shrink-0 text-sm font-extrabold text-slate-700">만원</span>
+                        </span>
+                      </label>
+                      <label class="block text-sm font-extrabold md:col-span-2">상세 업무/프로젝트
+                        <textarea class="illust-input mt-2 min-h-32 w-full bg-white p-3 text-sm font-normal" maxlength="1500" placeholder="프로젝트명, 수행기간, 역할 등을 자세히 입력해 주세요. /1,500자 이내"></textarea>
+                      </label>
+                    </div>
+                  </article>
+                </div>
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold leading-6 text-amber-900">
+                  AI는 회사명, 입사년월, 퇴사년월, 부서명, 직급, 연봉을 임의로 생성하지 않습니다. 담당업무와 성과 문구만 입력한 경험을 바탕으로 다듬습니다.
+                </div>
+                <div class="mt-3 rounded-xl bg-slate-100 p-3 text-center text-sm font-bold text-slate-500">
+                  모든 경력을 초기화 하시려면 <button class="proto-btn font-extrabold text-geek-700 underline" id="resetCareerEntries" type="button">여기를 클릭</button> 하세요.
+                </div>
+              </section>
+              <section class="content-panel hidden illust-card p-4" id="panel-activity">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h3 class="text-2xl font-extrabold">대외활동</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">활동구분, 대외활동명, 활동기간, 역할/내용은 사용자가 제공한 사실 정보만 반영합니다.</p>
+                  </div>
+                  <button class="illust-btn-primary h-10 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" id="addActivityEntry" type="button">대외활동 추가 +</button>
+                </div>
+                <div class="mt-4 grid gap-4" id="activityEntryList">
+                  <article class="activity-entry illust-card-sm bg-geek-50 p-4">
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                      <strong class="text-base font-extrabold text-slate-900">대외활동 1</strong>
+                      <button class="activity-remove proto-btn text-2xl leading-none text-slate-400 transition hover:text-slate-700" type="button" aria-label="대외활동 항목 삭제">×</button>
+                    </div>
+                    <div class="grid gap-3 md:grid-cols-2">
+                      <label class="block text-sm font-extrabold">활동구분
+                        <select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal">
+                          <option>활동구분 선택</option>
+                          <option>인턴</option>
+                          <option>아르바이트</option>
+                          <option>동아리</option>
+                          <option>자원봉사</option>
+                          <option>사회활동</option>
+                          <option>교내활동</option>
+                          <option>해외연수</option>
+                        </select>
+                      </label>
+                      <label class="block text-sm font-extrabold">대외활동명
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="대외활동명*">
+                      </label>
+                      <label class="block text-sm font-extrabold">시작년월
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                      </label>
+                      <label class="block text-sm font-extrabold">종료년월
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                      </label>
+                      <label class="block text-sm font-extrabold md:col-span-2">상세 내용
+                        <textarea class="illust-input mt-2 min-h-40 w-full bg-white p-3 text-sm font-normal" maxlength="1500" placeholder="프로젝트명, 수행기간, 역할 등을 자세히 입력해 주세요. /1,500자 이내"></textarea>
+                      </label>
+                    </div>
+                  </article>
+                </div>
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold leading-6 text-amber-900">
+                  AI는 활동구분, 대외활동명, 시작년월, 종료년월을 임의로 생성하지 않습니다. 상세 내용은 입력한 경험을 바탕으로 다듬습니다.
+                </div>
+              </section>
+              <section class="content-panel hidden illust-card p-4" id="panel-credential">
+                <h3 class="text-2xl font-extrabold">교육/자격증/수상/어학능력</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-600">교육, 자격증, 수상, 어학능력은 잡아바 저장 구조에 맞춰 항목별로 분리해 반영합니다.</p>
+
+                <section class="mt-4">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-xl font-extrabold">교육</h4>
+                    <button class="illust-btn-primary h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-add-entry="education" type="button">교육 추가 +</button>
+                  </div>
+                  <div class="grid gap-4" id="educationEntryList">
+                    <article class="education-entry illust-card-sm bg-geek-50 p-4">
+                      <div class="mb-3 flex items-center justify-between gap-3">
+                        <strong class="text-base font-extrabold text-slate-900">교육 1</strong>
+                        <button class="credential-remove proto-btn text-2xl leading-none text-slate-400 transition hover:text-slate-700" type="button" aria-label="교육 항목 삭제">×</button>
+                      </div>
+                      <div class="grid gap-3 md:grid-cols-2">
+                        <label class="block text-sm font-extrabold md:col-span-2">교육명
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="교육명*">
+                        </label>
+                        <label class="block text-sm font-extrabold">교육기관
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="교육기관">
+                        </label>
+                        <label class="block text-sm font-extrabold">시작년월
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                        </label>
+                        <label class="block text-sm font-extrabold">종료년월
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                        </label>
+                        <label class="block text-sm font-extrabold md:col-span-2">교육내용
+                          <textarea class="illust-input mt-2 min-h-28 w-full bg-white p-3 text-sm font-normal" maxlength="1500" placeholder="교육내용* (1,500자 이내)"></textarea>
+                        </label>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <section class="mt-6">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-xl font-extrabold">자격증</h4>
+                    <div class="flex flex-wrap gap-2">
+                      <button class="illust-btn-outline h-9 rounded-full bg-white px-4 text-sm font-extrabold text-geek-700" type="button">NAVER 자격증 불러오기 &gt;</button>
+                      <button class="illust-btn-primary h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-add-entry="certificate" type="button">자격증 추가 +</button>
+                    </div>
+                  </div>
+                  <div class="grid gap-4" id="certificateEntryList">
+                    <article class="certificate-entry illust-card-sm bg-geek-50 p-4">
+                      <div class="mb-3 flex items-center justify-between gap-3">
+                        <strong class="text-base font-extrabold text-slate-900">자격증 1</strong>
+                        <button class="credential-remove proto-btn text-2xl leading-none text-slate-400 transition hover:text-slate-700" type="button" aria-label="자격증 항목 삭제">×</button>
+                      </div>
+                      <div class="grid gap-3 md:grid-cols-2">
+                        <label class="block text-sm font-extrabold">자격증명
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="자격증명*">
+                        </label>
+                        <label class="block text-sm font-extrabold">발행처
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="발행처*">
+                        </label>
+                        <label class="block text-sm font-extrabold md:col-span-2">취득년월
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                        </label>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <section class="mt-6">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-xl font-extrabold">수상</h4>
+                    <button class="illust-btn-primary h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-add-entry="award" type="button">수상 추가 +</button>
+                  </div>
+                  <div class="grid gap-4" id="awardEntryList">
+                    <article class="award-entry illust-card-sm bg-geek-50 p-4">
+                      <div class="mb-3 flex items-center justify-between gap-3">
+                        <strong class="text-base font-extrabold text-slate-900">수상 1</strong>
+                        <button class="credential-remove proto-btn text-2xl leading-none text-slate-400 transition hover:text-slate-700" type="button" aria-label="수상 항목 삭제">×</button>
+                      </div>
+                      <div class="grid gap-3 md:grid-cols-2">
+                        <label class="block text-sm font-extrabold">수상명
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="수상명*">
+                        </label>
+                        <label class="block text-sm font-extrabold">수여기관
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="수여기관">
+                        </label>
+                        <label class="block text-sm font-extrabold md:col-span-2">수상년월
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                        </label>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <section class="mt-6">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-xl font-extrabold">어학능력</h4>
+                    <div class="flex flex-wrap gap-2">
+                      <button class="illust-btn-outline h-9 rounded-full bg-white px-4 text-sm font-extrabold text-geek-700" type="button">NAVER 어학성적 불러오기 &gt;</button>
+                      <button class="illust-btn-primary h-9 rounded-full bg-geek-600 px-4 text-sm font-extrabold text-white" data-add-entry="language" type="button">어학능력 추가 +</button>
+                    </div>
+                  </div>
+                  <div class="grid gap-4" id="languageEntryList">
+                    <article class="language-entry illust-card-sm bg-geek-50 p-4">
+                      <div class="mb-3 flex items-center justify-between gap-3">
+                        <strong class="text-base font-extrabold text-slate-900">어학능력 1</strong>
+                        <button class="credential-remove proto-btn text-2xl leading-none text-slate-400 transition hover:text-slate-700" type="button" aria-label="어학능력 항목 삭제">×</button>
+                      </div>
+                      <div class="grid gap-3 md:grid-cols-[1fr_1fr_auto_1fr]">
+                        <label class="block text-sm font-extrabold">언어
+                          <select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal">
+                            <option>언어 선택</option>
+                            <option>영어</option>
+                            <option>중국어</option>
+                            <option>일본어</option>
+                            <option>한국어</option>
+                            <option>스페인어</option>
+                            <option>독일어</option>
+                            <option>기타언어</option>
+                          </select>
+                        </label>
+                        <label class="block text-sm font-extrabold">언어시험명
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" placeholder="언어시험명*">
+                        </label>
+                        <label class="block text-sm font-extrabold">점수
+                          <span class="mt-2 flex items-center gap-2">
+                            <input class="illust-input h-10 min-w-0 bg-white px-3 text-sm font-normal" placeholder="점수*">
+                            <span class="shrink-0 text-sm font-extrabold text-slate-700">점/급</span>
+                          </span>
+                        </label>
+                        <label class="block text-sm font-extrabold">취득년월
+                          <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                        </label>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold leading-6 text-amber-900">
+                  AI는 교육명, 자격증명, 수상명, 어학시험명, 취득년월 등 사실 정보를 임의로 생성하지 않습니다. 네이버 불러오기 버튼은 프로토타입 표시이며 실제 연동은 포함하지 않습니다.
+                </div>
+              </section>
+              <section class="content-panel hidden illust-card p-4" id="panel-preference">
+                <h3 class="text-2xl font-extrabold">취업우대/병역</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-600">취업우대와 병역 정보는 선택값과 증빙 가능한 사실 정보만 반영합니다.</p>
+
+                <section class="mt-4">
+                  <h4 class="text-xl font-extrabold">취업우대</h4>
+                  <div class="mt-3 illust-card-sm bg-geek-50 p-4">
+                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                      <button class="preference-option illust-btn-outline h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-geek-700" data-preference-option="보훈대상" type="button" aria-pressed="false">보훈대상</button>
+                      <button class="preference-option illust-btn-outline h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-geek-700" data-preference-option="취업보호대상" type="button" aria-pressed="false">취업보호대상</button>
+                      <button class="preference-option illust-btn-outline h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-geek-700" data-preference-option="고용지원금대상" type="button" aria-pressed="false">고용지원금대상</button>
+                      <button class="preference-option illust-btn-outline h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-geek-700" data-preference-option="장애" type="button" aria-pressed="false">장애</button>
+                    </div>
+                    <label class="mt-4 flex items-start gap-2 text-sm font-extrabold text-slate-800">
+                      <input class="mt-0.5 h-4 w-4 shrink-0 accent-green-600" type="checkbox">
+                      <span>[필수] 민감정보 수집에 동의합니다.</span>
+                    </label>
+                    <div class="mt-3 rounded-xl border border-geek-300 bg-white p-4 text-sm leading-7 text-slate-700">
+                      <p>· 수집 · 이용목적 : 개인회원이 동의한 구직활동</p>
+                      <p>· 수집 항목 : <strong id="selectedPreferenceItems">선택된 항목 없음</strong></p>
+                      <p>· 보유 및 이용기간 : 서비스 이용 시점까지 민감정보 입력은 선택사항입니다.</p>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="mt-6 border-t border-slate-200 pt-5">
+                  <h4 class="text-xl font-extrabold">병역</h4>
+                  <div class="mt-3 illust-card-sm bg-geek-50 p-4">
+                    <div class="grid gap-3 md:grid-cols-2">
+                      <label class="block text-sm font-extrabold">병역
+                        <select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal">
+                          <option>병역 선택</option>
+                          <option>해당없음</option>
+                          <option>군필</option>
+                          <option>미필</option>
+                          <option>면제</option>
+                          <option>보충역(산업기능요원희망)</option>
+                          <option>사회복무요원(소집해제 예정)</option>
+                        </select>
+                      </label>
+                      <label class="block text-sm font-extrabold">군별
+                        <select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal">
+                          <option>군별 선택</option>
+                          <option>육군</option>
+                          <option>해군</option>
+                          <option>공군</option>
+                          <option>해병</option>
+                          <option>전경</option>
+                          <option>의경</option>
+                          <option>공익</option>
+                          <option>기타</option>
+                        </select>
+                      </label>
+                      <label class="block text-sm font-extrabold">입대년월
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                      </label>
+                      <label class="block text-sm font-extrabold">전역년월
+                        <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" inputmode="numeric" placeholder="YYYY.MM">
+                      </label>
+                      <label class="block text-sm font-extrabold md:col-span-2">제대계급
+                        <select class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal">
+                          <option>제대계급 선택</option>
+                          <option>이병</option>
+                          <option>일병</option>
+                          <option>상병</option>
+                          <option>병장</option>
+                          <option>하사</option>
+                          <option>중사</option>
+                          <option>상사</option>
+                          <option>원사</option>
+                          <option>준위</option>
+                          <option>소위</option>
+                          <option>중위</option>
+                          <option>대위</option>
+                          <option>소령</option>
+                          <option>중령</option>
+                          <option>대령</option>
+                          <option>준장</option>
+                          <option>소장</option>
+                          <option>중장</option>
+                          <option>대장</option>
+                          <option>기타</option>
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+                </section>
+
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold leading-6 text-amber-900">
+                  AI는 취업우대 대상 여부, 민감정보 동의, 병역구분, 군별, 복무기간, 제대계급을 임의로 선택하지 않습니다.
+                </div>
+              </section>
+              <section class="content-panel hidden illust-card p-4" id="panel-intro">
+                <h3 class="text-2xl font-extrabold">자기소개서</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-600">희망직무, 주요 경험, 강점, 작성 톤을 바탕으로 자기소개서 초안을 작성합니다.</p>
+                <label class="mt-4 block text-sm font-extrabold">제목
+                  <input class="illust-input mt-2 h-10 w-full bg-white px-3 text-sm font-normal" value="자기소개서 제목을 입력합니다.">
+                </label>
+                <textarea class="illust-input mt-4 min-h-28 w-full bg-white p-3 text-sm">자기소개서 초안을 작성합니다.</textarea>
+                <section class="mt-4 illust-card-sm bg-geek-50 p-4">
+                  <h4 class="text-base font-extrabold">첨부파일 등록</h4>
+                  <p class="mt-2 text-sm font-bold leading-6 text-slate-700">포트폴리오, 자기소개서, 자격증 등 추가로 필요한 문서를 20MB 이하의 zip 형태로 첨부해주세요.</p>
+                  <p class="mt-1 text-sm font-bold leading-6 text-amber-800">파일에 개인정보가 담겨있지 않도록 주의하세요.</p>
+                  <label class="illust-btn-outline mt-3 inline-flex h-10 cursor-pointer items-center rounded-full bg-white px-5 text-sm font-extrabold text-geek-700">
+                    파일 선택
+                    <input class="sr-only" id="introAttachmentInput" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+                  </label>
+                  <div class="mt-3 rounded-xl bg-white p-3 text-sm font-bold text-slate-500" id="introAttachmentName" aria-live="polite">선택된 파일 없음</div>
+                </section>
+              </section>
+              <section class="content-panel hidden illust-card p-4" id="panel-hope">
+                <h3 class="text-2xl font-extrabold">희망 근무조건</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-600">이미 선택한 희망직종을 확인하고, 근무지역/희망연봉/고용형태처럼 잡아바 저장 구조에 들어갈 선택값을 마지막 단계에서 확정합니다.</p>
+
+                <div class="mt-4 illust-card-sm bg-geek-50 p-4">
+                  <section>
+                    <h4 class="text-base font-extrabold">직종 <span class="text-red-500">*</span></h4>
+                    <div class="mt-3 flex flex-wrap gap-2" id="hopeSelectedJobList" aria-live="polite">
+                      <span class="selected-job-chip">시스템 소프트웨어 개발자(프로그래머)</span>
+                      <span class="selected-job-chip">웹 기획자</span>
+                      <span class="selected-job-chip">모바일 애플리케이션 프로그래머(앱 · 어플 개발)</span>
+                    </div>
+                  </section>
+
+                  <section class="mt-5">
+                    <h4 class="text-base font-extrabold">근무지역 <span class="text-red-500">*</span></h4>
+                    <div class="mt-3 flex flex-wrap gap-2" id="hopeSelectedAreaList" aria-live="polite">
+                      <span class="selected-job-chip">경기 &gt; 고양시</span>
+                      <span class="selected-job-chip">경기 &gt; 부천시</span>
+                      <span class="selected-job-chip">서울특별시</span>
+                    </div>
+                    <button class="illust-btn-outline mt-3 h-10 w-full rounded-xl border-dashed bg-white px-4 text-sm font-extrabold text-geek-700" id="selectHopeArea" type="button">선택 +</button>
+                  </section>
+
+                  <div class="mt-5 grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+                    <label class="block text-base font-extrabold">연봉 <span class="text-red-500">*</span>
+                      <select class="illust-input mt-3 h-11 w-full bg-white px-3 text-sm font-normal">
+                        <option>면접 후 협의</option>
+                        <option>2500 만원 이하</option>
+                        <option>2500 ~ 3000 만원</option>
+                        <option>3000 ~ 4000 만원</option>
+                        <option>4000 ~ 5000 만원</option>
+                        <option>5000 ~ 6000 만원</option>
+                        <option>6000 ~ 7000 만원</option>
+                        <option selected>7000 만원 이상</option>
+                      </select>
+                    </label>
+                    <label class="mb-2 flex items-center gap-2 text-sm font-extrabold text-slate-800">
+                      <input class="h-4 w-4 accent-green-600" type="checkbox">
+                      면접 후 협의
+                    </label>
+                  </div>
+
+                  <section class="mt-5">
+                    <h4 class="text-base font-extrabold">고용형태 <span class="text-red-500">*</span></h4>
+                    <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                      <button class="employment-option illust-btn-primary h-11 rounded-xl bg-geek-600 px-4 text-sm font-extrabold text-white" type="button" aria-pressed="true">정규직</button>
+                      <button class="employment-option illust-btn-primary h-11 rounded-xl bg-geek-600 px-4 text-sm font-extrabold text-white" type="button" aria-pressed="true">계약직</button>
+                      <button class="employment-option illust-btn-outline h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-geek-700" type="button" aria-pressed="false">인턴직</button>
+                      <button class="employment-option illust-btn-outline h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-geek-700" type="button" aria-pressed="false">프리랜서/도급/아르바이트</button>
+                      <button class="employment-option illust-btn-outline h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-geek-700" type="button" aria-pressed="false">기타</button>
+                    </div>
+                  </section>
+                </div>
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold leading-6 text-amber-900">
+                  AI는 희망직종, 근무지역, 희망연봉, 고용형태를 임의로 선택하지 않습니다. 사용자가 선택하거나 확인한 값만 저장 구조에 반영합니다.
+                </div>
+              </section>
+              <section class="content-panel hidden illust-card p-4" id="panel-review">
+                <div>
+                  <h3 class="text-2xl font-extrabold">최종 확인</h3>
+                  <p class="mt-2 text-sm leading-6 text-slate-600">최종 반영 전에 이력서 미리보기를 확인해 주세요. 수정이 필요한 항목은 좌측 작성 항목에서 다시 선택할 수 있습니다.</p>
+                </div>
+
+                <div class="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                  <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="이력서 템플릿 선택">
+                    <button class="resume-template-option illust-btn-primary h-10 rounded-full bg-geek-600 px-5 text-sm font-extrabold text-white" data-template="basic" type="button" role="radio" aria-checked="true">기본형</button>
+                    <button class="resume-template-option illust-btn-outline h-10 rounded-full bg-white px-5 text-sm font-extrabold text-geek-700" data-template="emphasis" type="button" role="radio" aria-checked="false">강조형</button>
+                    <button class="resume-template-option illust-btn-outline h-10 rounded-full bg-white px-5 text-sm font-extrabold text-geek-700" data-template="compact" type="button" role="radio" aria-checked="false">심플형</button>
+                  </div>
+                  <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-bold leading-6 text-amber-900">
+                    템플릿 선택은 표시 방식만 변경하며 입력한 내용은 변경하지 않습니다.
+                  </div>
+                </div>
+
+                <div class="resume-preview-frame mt-4">
+                  <article class="resume-preview-template resume-basic" data-template-preview="basic">
+                    <header class="resume-title-block basic-title-block">
+                      <h4>AI 이력서 작성 관련 테스트 입니다.</h4>
+                    </header>
+                    <section class="resume-profile-strip basic-profile-strip">
+                      <div class="resume-profile-person">
+                        <div class="resume-person-card">
+                          <strong>김창균</strong>
+                          <span>남, 51세</span>
+                        </div>
+                      </div>
+                      <div class="resume-profile-list">
+                        <p><strong>연락처</strong><span>010-7216-6681, golyou7613@gmail.com</span></p>
+                        <p><strong>주소</strong><span>경기 고양시 덕양구 내유동 432-27 삼성캐슬 103동 402호</span></p>
+                        <p><strong>현재상태</strong><span>재직중</span></p>
+                        <p><strong>키워드</strong><span>공공행정 사무지원 · 문서관리 · 민원응대</span></p>
+                      </div>
+                    </section>
+                    <section class="basic-section">
+                      <h5>희망근무조건</h5>
+                      <div class="basic-row"><strong>희망직종</strong><span>연구직 및 공학 기술직 &gt; 소프트웨어 개발자</span></div>
+                      <div class="basic-row"><strong>근무지역</strong><span>경기 &gt; 고양시, 경기 &gt; 부천시, 서울특별시</span></div>
+                      <div class="basic-row"><strong>경력/근무형태/연봉</strong><span>03년 10개월 · 정규직, 계약직 · 7000 만원 이상</span></div>
+                    </section>
+                    <section class="basic-section">
+                      <h5>학력</h5>
+                      <div class="basic-row"><strong>시립인천대학교 기계공학과</strong><span>2005.12 졸업 · 대졸(2~3년)</span></div>
+                      <div class="basic-row"><strong>인천기계공업고등학교</strong><span>2002.02 졸업 · 기계설계 전공</span></div>
+                    </section>
+                    <section class="basic-section">
+                      <h5>경력 및 수행업무</h5>
+                      <div class="basic-career">
+                        <strong>잡아바시스템 | 운영지원팀 사원</strong>
+                        <span>2021.03 - 2024.12</span>
+                        <ul>
+                          <li>공공기관 채용 공고 데이터 정리와 이력서 접수 현황 관리</li>
+                          <li>민원 응대 이력 분류, 담당자 배정, 처리 완료 여부 확인</li>
+                          <li>월간 운영 보고서 작성 보조와 오류 항목 검수</li>
+                        </ul>
+                      </div>
+                      <div class="basic-career">
+                        <strong>인천고용지원센터 | 행정 보조</strong>
+                        <span>2019.04 - 2021.02</span>
+                        <ul>
+                          <li>구직자 상담 예약 자료 입력 및 증빙 서류 확인</li>
+                          <li>부서 공용 문서함 정리와 민감정보 포함 문서 분리 보관</li>
+                        </ul>
+                      </div>
+                    </section>
+                    <section class="basic-section">
+                      <h5>대외활동</h5>
+                      <div class="basic-row"><strong>사회활동 · 지역 청년 취업지원 캠페인</strong><span>2023.03 - 2023.08</span></div>
+                      <p>참여자 명단 정리, 안내문 배포, 현장 접수 지원을 담당했습니다.</p>
+                      <div class="basic-row"><strong>자원봉사 · 문서 정리 봉사</strong><span>2022.05 - 2022.07</span></div>
+                      <p>공공기관 민원 안내 자료를 분류하고 보관 파일명을 표준화했습니다.</p>
+                    </section>
+                    <div class="basic-grid">
+                      <section class="basic-section">
+                        <h5>자격증 · 어학</h5>
+                        <p>컴퓨터활용능력 2급 · 대한상공회의소 · 2022.08</p>
+                        <p>TOEIC 700점 · 영어 · 2023.04</p>
+                      </section>
+                      <section class="basic-section">
+                        <h5>수상 · 교육</h5>
+                        <p>문서관리 개선 아이디어 공모전 장려상</p>
+                        <p>공공 행정 데이터 관리 실무 교육 수료</p>
+                      </section>
+                    </div>
+                    <section class="basic-section">
+                      <h5>취업우대/병역</h5>
+                      <p>취업우대: 보훈대상, 취업보호대상</p>
+                      <p>병역: 군필 · 육군 · 병장 · 1997.03 - 1999.05</p>
+                    </section>
+                    <section class="basic-section">
+                      <h5>자기소개서</h5>
+                      <p>자기소개서 제목을 입력합니다.</p>
+                      <p>문서 관리와 사용자 응대 경험을 바탕으로 정확하고 신뢰도 높은 행정 지원 업무를 수행하겠습니다.</p>
+                    </section>
+                    <section class="basic-section">
+                      <h5>보유 역량</h5>
+                      <div class="basic-tags"><span>문서작성</span><span>데이터 정리</span><span>민원 응대</span><span>일정 관리</span><span>엑셀 활용</span></div>
+                    </section>
+                  </article>
+
+                  <article class="resume-preview-template resume-emphasis hidden" data-template-preview="emphasis">
+                    <aside class="emphasis-side">
+                      <div class="resume-person-card emphasis-person-card">
+                        <strong>김창균</strong>
+                        <span>남, 51세</span>
+                      </div>
+                      <section>
+                        <h5>기본정보</h5>
+                        <p>010-7216-6681</p>
+                        <p>golyou7613@gmail.com</p>
+                        <p>경기 고양시 덕양구 내유동</p>
+                      </section>
+                      <section>
+                        <h5>학력</h5>
+                        <p>2005.12<br><strong>시립인천대학교</strong><br>기계공학과 졸업</p>
+                        <p>2002.02<br><strong>인천기계공업고등학교</strong><br>기계설계 전공</p>
+                      </section>
+                      <section>
+                        <h5>보유 역량</h5>
+                        <ul>
+                          <li>공문서 작성</li>
+                          <li>민원 응대</li>
+                          <li>데이터 검수</li>
+                          <li>엑셀 보고서</li>
+                        </ul>
+                      </section>
+                      <section>
+                        <h5>자격증 · 어학</h5>
+                        <ul>
+                          <li>컴퓨터활용능력 2급</li>
+                          <li>워드프로세서</li>
+                          <li>TOEIC Speaking IM2</li>
+                        </ul>
+                      </section>
+                    </aside>
+                    <div class="emphasis-main">
+                      <header class="resume-title-block emphasis-title-block">
+                        <p>공공행정 사무지원 · 재직중</p>
+                        <h4>AI 이력서 작성 관련 테스트 입니다.</h4>
+                        <div class="emphasis-profile-line">
+                          <span>연락처 010-7216-6681</span>
+                          <span>희망직종 연구직 및 공학 기술직 &gt; 소프트웨어 개발자</span>
+                          <span>희망지역 고양시, 부천시, 서울특별시</span>
+                        </div>
+                      </header>
+                      <section>
+                        <h5>희망근무조건</h5>
+                        <p>희망직종은 연구직 및 공학 기술직 &gt; 소프트웨어 개발자이며, 희망 근무지역은 경기 고양시, 경기 부천시, 서울특별시입니다. 정규직과 계약직을 함께 검토하고 희망연봉은 7000 만원 이상입니다.</p>
+                      </section>
+                      <section>
+                        <h5>경력 및 수행업무</h5>
+                        <div class="emphasis-timeline">
+                          <article>
+                            <div><strong>잡아바시스템</strong><span>2021.03 - 2024.12</span></div>
+                            <p>운영지원팀 사원</p>
+                            <ul>
+                              <li>채용 공고와 지원자 접수 현황을 일 단위로 정리하고 누락 항목을 검수</li>
+                              <li>민원 유형별 처리 현황을 분류해 담당자 전달 시간을 단축</li>
+                              <li>월간 운영 리포트 초안 작성과 증빙 파일 정리 담당</li>
+                            </ul>
+                          </article>
+                          <article>
+                            <div><strong>인천고용지원센터</strong><span>2019.04 - 2021.02</span></div>
+                            <p>행정 보조</p>
+                            <ul>
+                              <li>구직자 상담 예약 자료 입력, 증빙 서류 확인, 문서 보관 업무 지원</li>
+                              <li>개인정보 포함 문서를 별도 분류하고 보관 체크리스트 관리</li>
+                            </ul>
+                          </article>
+                        </div>
+                      </section>
+                      <section>
+                        <h5>대외활동 · 수상 · 교육</h5>
+                        <p>대외활동: 지역 청년 취업지원 캠페인 운영 보조, 문서 정리 봉사 · 수상: 문서관리 개선 아이디어 공모전 장려상 · 교육: 공공 행정 데이터 관리 실무 교육 수료</p>
+                      </section>
+                      <section>
+                        <h5>취업우대/병역</h5>
+                        <p>취업우대는 보훈대상과 취업보호대상으로 선택되어 있으며, 병역은 군필·육군·병장·1997.03 - 1999.05 기준으로 표시합니다.</p>
+                      </section>
+                      <section>
+                        <h5>자기소개서</h5>
+                        <p>자기소개서 제목을 입력합니다. 꼼꼼한 문서 관리와 사용자 응대 경험을 바탕으로 공공행정 사무지원 업무를 안정적으로 수행할 수 있습니다. 접수 자료 검수, 민원 분류, 운영 보고서 작성 보조를 경험하며 정확성과 일정 준수의 중요성을 익혔습니다.</p>
+                      </section>
+                    </div>
+                  </article>
+
+                  <article class="resume-preview-template resume-simple hidden" data-template-preview="compact">
+                    <header class="simple-head">
+                      <h4>AI 이력서 작성 관련 테스트 입니다.</h4>
+                      <p>KIM CHANGGYUN</p>
+                    </header>
+                    <div class="simple-profile-line">
+                      <strong>김창균</strong>
+                      <span>남, 51세</span>
+                      <span>010-7216-6681</span>
+                      <span>golyou7613@gmail.com</span>
+                      <span>경기 고양시 덕양구 내유동</span>
+                    </div>
+                    <section class="simple-summary">
+                      <ul>
+                        <li>공공행정 사무지원 직무에 필요한 문서 관리와 민원 응대 경험 보유</li>
+                        <li>지원자 접수 현황, 증빙 서류, 운영 보고서 자료를 정확하게 정리</li>
+                        <li>반복 업무를 체크리스트화해 누락을 줄이고 담당자 전달 흐름 개선</li>
+                      </ul>
+                    </section>
+                    <section class="simple-section">
+                      <h5>희망근무조건</h5>
+                      <p>희망직종 연구직 및 공학 기술직 &gt; 소프트웨어 개발자</p>
+                      <p>희망지역 경기 &gt; 고양시, 경기 &gt; 부천시, 서울특별시</p>
+                      <p>고용형태 정규직, 계약직 · 희망연봉 7000 만원 이상</p>
+                    </section>
+                    <section class="simple-section">
+                      <h5>경력 및 수행업무</h5>
+                      <p><strong>잡아바시스템 운영지원팀</strong> 문서 접수 현황 관리 및 민원 분류 (2021.03 - 2024.12)</p>
+                      <p><strong>인천고용지원센터</strong> 상담 예약 자료 입력 및 증빙 서류 검수 (2019.04 - 2021.02)</p>
+                      <p><strong>지역 청년 취업지원 캠페인</strong> 참여자 명단 정리 및 안내문 배포 지원 (2018.06 - 2018.12)</p>
+                    </section>
+                    <section class="simple-section">
+                      <h5>학력</h5>
+                      <p>시립인천대학교 기계공학과 졸업 (2005.12)</p>
+                      <p>인천기계공업고등학교 기계설계 전공 졸업 (2002.02)</p>
+                      <p>공공 행정 데이터 관리 실무 교육 수료 (2023.07)</p>
+                    </section>
+                    <div class="simple-columns">
+                      <section class="simple-section">
+                        <h5>보유 역량</h5>
+                        <p>문서작성 상</p>
+                        <p>엑셀 데이터 정리 중상</p>
+                        <p>민원 응대 및 일정 관리 상</p>
+                      </section>
+                      <section class="simple-section">
+                        <h5>자격증 · 어학</h5>
+                        <p>영어 TOEIC Speaking IM2</p>
+                        <p>일본어 기초 회화 가능</p>
+                        <p>한국어 문서작성 우수</p>
+                      </section>
+                    </div>
+                    <section class="simple-section">
+                      <h5>대외활동 · 취업우대/병역</h5>
+                      <p>대외활동: 지역 청년 취업지원 캠페인 운영 보조, 문서 정리 봉사</p>
+                      <p>취업우대: 보훈대상, 취업보호대상 · 병역: 군필, 육군, 병장</p>
+                    </section>
+                    <section class="simple-section">
+                      <h5>자기소개서</h5>
+                      <p>자기소개서 제목을 입력합니다. 문서 관리와 사용자 응대 경험을 바탕으로 정확하고 신뢰도 높은 행정 지원 업무를 수행하겠습니다.</p>
+                    </section>
+                    <footer class="simple-foot">
+                      <span>@jobaba_resume</span>
+                      <span>위 기재한 사항은 사실과 다름없습니다.</span>
+                    </footer>
+                  </article>
+                  <section class="resume-preview-attachment-panel" aria-label="최종확인 첨부파일">
+                    <h5>첨부파일</h5>
+                    <p class="resume-attachment-name">선택된 파일 없음</p>
+                  </section>
+                </div>
+              </section>
+            </div>
+            </div>
+
+            <div class="hidden h-full min-h-0 flex-col bg-slate-100" id="jobSelectView">
+              <header class="flex items-center gap-3 border-b border-slate-200 bg-white px-5 py-3">
+                <button class="job-back-btn grid h-7 w-7 place-items-center rounded-full bg-white text-2xl leading-none text-slate-700" id="jobSelectBack" type="button" aria-label="뒤로가기">‹</button>
+                <h2 class="text-2xl font-extrabold text-slate-950">희망직종 선택</h2>
+              </header>
+
+              <div class="job-select-scroll modal-scrollbar flex-1 overflow-y-auto px-5 py-4">
+                <h3 class="ko-keep text-center text-2xl font-extrabold text-slate-950">희망직종을 검색하거나 분류를 선택하세요</h3>
+                <label class="job-search illust-input mt-4 flex h-12 items-center gap-3 bg-white px-4">
+                  <input class="min-w-0 flex-1 text-base font-semibold outline-none" id="jobKeyword" placeholder="직무 키워드를 입력하세요.">
+                  <span class="text-2xl leading-none text-jobaba-600" aria-hidden="true">⌕</span>
+                </label>
+
+                <section class="job-category-section illust-card-sm">
+                  <h4>대분류</h4>
+                  <div class="job-option-grid" id="jobLargeList"></div>
+                </section>
+
+                <section class="job-category-section illust-card-sm">
+                  <h4>중분류</h4>
+                  <div class="job-option-grid" id="jobMiddleList"></div>
+                </section>
+
+                <section class="job-category-section illust-card-sm">
+                  <h4>소분류</h4>
+                  <div class="job-option-grid" id="jobSmallList"></div>
+                </section>
+              </div>
+
+              <footer class="job-select-footer">
+                <p class="selected-job-limit">최대 3개까지 선택 가능합니다.</p>
+                <div class="selected-job-list" id="selectedJobList" aria-live="polite"></div>
+                <div class="mt-4 flex justify-center gap-3 border-t border-slate-200 pt-4">
+                  <button class="illust-btn-outline h-11 rounded-full bg-white px-8 text-sm font-extrabold text-slate-700" id="jobSelectBackBottom" type="button">이전</button>
+                  <button class="illust-btn-primary h-11 rounded-full bg-geek-600 px-8 text-sm font-extrabold text-white" id="jobSelectComplete" type="button">선택완료</button>
+                </div>
+              </footer>
+            </div>
+
+            <div class="hidden h-full min-h-0 flex-col bg-slate-100" id="areaSelectView">
+              <header class="flex items-center gap-3 border-b border-slate-200 bg-white px-5 py-3">
+                <button class="job-back-btn grid h-7 w-7 place-items-center rounded-full bg-white text-2xl leading-none text-slate-700" id="areaSelectBack" type="button" aria-label="뒤로가기">‹</button>
+                <h2 class="text-2xl font-extrabold text-slate-950">근무지역 선택</h2>
+              </header>
+
+              <div class="job-select-scroll modal-scrollbar flex-1 overflow-y-auto px-5 py-4">
+                <h3 class="ko-keep text-center text-2xl font-extrabold text-slate-950">근무지역을 선택하세요</h3>
+                <section class="job-category-section illust-card-sm">
+                  <h4>근무지역</h4>
+                  <div class="job-option-grid" id="areaSmallList"></div>
+                </section>
+              </div>
+
+              <footer class="job-select-footer">
+                <p class="selected-job-limit">서울특별시, 인천광역시, 경기전체도 하나의 근무지역으로 선택할 수 있습니다.</p>
+                <div class="selected-job-list" id="selectedAreaList" aria-live="polite"></div>
+                <div class="mt-4 flex justify-center gap-3 border-t border-slate-200 pt-4">
+                  <button class="illust-btn-outline h-11 rounded-full bg-white px-8 text-sm font-extrabold text-slate-700" id="areaSelectBackBottom" type="button">이전</button>
+                  <button class="illust-btn-primary h-11 rounded-full bg-geek-600 px-8 text-sm font-extrabold text-white" id="areaSelectComplete" type="button">선택완료</button>
+                </div>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="hidden flex flex-col gap-3 border-t border-slate-200 bg-white px-5 py-2.5 md:flex-row md:items-center" id="modalFooter">
+        <div class="flex flex-wrap gap-2">
+          <button class="illust-btn-outline h-10 rounded-full bg-white px-5 text-sm font-extrabold text-slate-700" id="prevTab" type="button">이전</button>
+          <button class="illust-btn-primary h-10 rounded-full bg-geek-600 px-5 text-sm font-extrabold text-white" id="nextTab" type="button">다음</button>
+        </div>
+        <div class="flex md:ml-auto" id="panelCompleteArea">
+          <button class="illust-btn-primary h-10 rounded-full bg-geek-600 px-5 text-sm font-extrabold text-white" id="completeStep" type="button">완료하고 다음으로 이동</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <script src="../js/resume-write-ai.js"></script>
+</body>
+</html>
