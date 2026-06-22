@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-ADMIN-JOB-LIST | 일자리지원사업 목록</title>
+  <link rel="stylesheet" href="../css/ai-service-screens.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    .table-scroll { overflow-x: auto; }
+    .data-table td a.job-link { color: #1d4ed8; text-decoration: none; }
+    .data-table td a.job-link:hover { text-decoration: underline; }
+    .data-table .center { text-align: center; }
+    .inline-select {
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-size: 11px;
+      background: #fff;
+      color: #374151;
+    }
+    .ai-col-head { background: #fffbeb !important; color: #92400e; }
+    .ai-col-cell { background: #fffbeb; text-align: center; }
+    .badge-loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .badge-loading .icon { animation: spin 1.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .search-panel-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 10px 12px;
+      border-top: 1px solid #e5e7eb;
+      background: #fafafa;
+    }
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 13px;
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      padding: 16px 0;
+    }
+    .pagination a {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 28px;
+      border: 1px solid #d1d5db; border-radius: 4px;
+      font-size: 12px; color: #374151; text-decoration: none;
+      background: #fff; padding: 0 4px;
+    }
+    .pagination a.is-active {
+      background: #4aa3df; color: #fff; border-color: #4aa3df; font-weight: 900;
+    }
+    .pagination a:hover:not(.is-active) { background: #f8fafc; }
+  </style>
+</head>
+<body class="has-proto-bar">
+  <div class="proto-fixed-bar" aria-hidden="true">
+    <span class="proto-bar-label">▶ 프로토타입 · JOBAIF-05-001</span>
+    <span style="font-size:11px; color:#94a3b8; font-weight:700; margin-left:8px;">일자리지원사업 목록 — AI 파싱 상태 컬럼 추가 시안</span>
+  </div>
+
+  <main class="admin-shell">
+    <header class="admin-topbar">
+      <div class="admin-logo"><span><small>일자리플랫폼</small>잡아바 관리자화면</span></div>
+      <nav class="admin-nav" aria-label="관리자 상단 메뉴">
+        <span class="is-active">지원정책관리</span>
+        <span>회원관리</span>
+        <span>채용플랫폼관리</span>
+        <span>참여/소통</span>
+        <span>취업역량관리</span>
+        <span>홍보관리</span>
+        <span>고객센터</span>
+        <span>통계관리</span>
+        <span>시스템관리</span>
+      </nav>
+      <div class="admin-tools">
+        <button class="admin-tool-btn" type="button">에이스카운터</button>
+        <button class="admin-tool-btn" type="button">구글 애널리틱스</button>
+        <button class="admin-tool-btn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <h2>지원정책관리</h2>
+        <nav class="admin-menu" aria-label="관리자 좌측 메뉴">
+          <span>일자리지원사업</span>
+          <span class="is-active">○ 일자리지원사업</span>
+          <span>기업지원정책</span>
+          <span>○ 기업지원정책</span>
+          <span>취업교육</span>
+          <span>○ 취업교육 API</span>
+          <span>대외활동</span>
+          <span>시나리오관리</span>
+          <span>공간정보</span>
+        </nav>
+      </aside>
+
+      <section class="admin-content">
+        <div class="admin-titlebar">
+          <h1>일자리지원사업</h1>
+        </div>
+
+        <!-- 검색 -->
+        <section class="admin-panel">
+          <div class="admin-panel-body" style="padding:0;">
+            <table class="form-table" style="margin:0;">
+              <colgroup>
+                <col>
+                <col>
+                <col>
+                <col>
+              </colgroup>
+              <tr>
+                <th>검색기간</th>
+                <td colspan="3">
+                  <div class="field-row" style="align-items:center; flex-wrap:wrap; gap:6px;">
+                    <select class="field" style="max-width:110px; min-height:32px;">
+                      <option>등록일자</option>
+                      <option>수정일자</option>
+                      <option>신청기간 시작일</option>
+                    </select>
+                    <input class="field" type="date" value="2026-01-01" style="max-width:140px; min-height:32px;">
+                    <span>~</span>
+                    <input class="field" type="date" value="2026-06-30" style="max-width:140px; min-height:32px;">
+                    <button class="btn" type="button">오늘</button>
+                    <button class="btn" type="button">1주일</button>
+                    <button class="btn" type="button">15일</button>
+                    <button class="btn" type="button">한달</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>제목</th>
+                <td><input class="field" placeholder="제목을 입력해주세요."></td>
+                <th style="text-align:right; padding:0;">
+                  <select style="width:100%; height:100%; border:none; background:transparent; font-weight:900; font-size:13px; color:#1f2937; text-align:right; padding:0 10px; cursor:pointer;">
+                    <option>등록자</option>
+                    <option>수정자</option>
+                  </select>
+                </th>
+                <td><input class="field" placeholder="이름을 입력해주세요."></td>
+              </tr>
+              <tr>
+                <th>정책구분</th>
+                <td>
+                  <select class="field">
+                    <option>전체</option>
+                    <option>일경험지원</option>
+                    <option>취업지원</option>
+                    <option>생활지원</option>
+                  </select>
+                </td>
+                <th>노출여부</th>
+                <td>
+                  <select class="field">
+                    <option>전체</option>
+                    <option>노출</option>
+                    <option>미노출</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <th>주최기관</th>
+                <td><input class="field" placeholder="주최기관명을 입력해주세요."></td>
+                <th>AI 파싱 상태</th>
+                <td>
+                  <select class="field" style="max-width:160px;">
+                    <option>전체</option>
+                    <option>파싱완료</option>
+                    <option>파싱검수필요</option>
+                    <option>파싱중</option>
+                    <option>파싱실패</option>
+                  </select>
+                </td>
+              </tr>
+            </table>
+            <div class="search-panel-footer">
+              <a class="btn btn-primary" href="admin-job-ai-parse.html">
+                <i class="icon" data-lucide="plus"></i> 등록
+              </a>
+              <button class="btn" type="button">
+                <i class="icon" data-lucide="download"></i> 엑셀다운로드
+              </button>
+              <button class="btn btn-primary" type="button">
+                <i class="icon" data-lucide="search"></i> 검색
+              </button>
+              <button class="btn" type="button">초기화</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 목록 -->
+        <section class="admin-panel">
+          <div class="list-toolbar">
+            <strong>전체 <span style="color:#4aa3df;">(2,864)</span></strong>
+            <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+              <label for="pageSize" style="color:#6b7280;">페이지당</label>
+              <select id="pageSize" class="field" style="max-width:72px; min-height:30px; font-size:12px;">
+                <option>10개</option>
+                <option>20개</option>
+                <option>50개</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" style="font-size:12px;">
+              <thead>
+                <tr>
+                  <th class="center">번호</th>
+                  <th class="center">정책구분</th>
+                  <th class="center">지원금<br>사업여부</th>
+                  <th>제목</th>
+                  <th class="center">등록일</th>
+                  <th class="center">등록자</th>
+                  <th class="center">수정일</th>
+                  <th class="center">수정자</th>
+                  <th class="center">신청기간<br>시작일</th>
+                  <th class="center">신청기간<br>종료일</th>
+                  <th class="center">조회수</th>
+                  <th class="center">노출여부</th>
+                  <th class="center ai-col-head">AI 파싱</th>
+                  <th class="center">미리보기</th>
+                  <th class="center">삭제</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="center">2864</td>
+                  <td class="center">일경험지원</td>
+                  <td class="center">지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">[양평군] 2026년 장애인일자리사업 참여자 모집공고 (4차 재공고)</a></td>
+                  <td class="center">2026-06-19</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-19</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-18</td>
+                  <td class="center">2026-06-24</td>
+                  <td class="center">12</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-ai">파싱완료</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2863</td>
+                  <td class="center">일경험지원</td>
+                  <td class="center">미지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">청년창비사 퓨처 오토케어 역량강화 직무 교육생 모집(6기)</a></td>
+                  <td class="center">2026-06-19</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-19</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-17</td>
+                  <td class="center">2026-07-01</td>
+                  <td class="center">13</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-warn">파싱검수필요</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2862</td>
+                  <td class="center">일경험지원</td>
+                  <td class="center">미지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">[과천시] 2026년 경기지방데이터청 청년인턴 채용 공고</a></td>
+                  <td class="center">2026-06-18</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-18</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-24</td>
+                  <td class="center">2026-06-26</td>
+                  <td class="center">68</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell">
+                    <span class="badge-loading">
+                      <i class="icon" data-lucide="loader" style="width:11px;height:11px;"></i> 파싱중
+                    </span>
+                  </td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2861</td>
+                  <td class="center">생활지원</td>
+                  <td class="center">지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">[군포시] 2026년 에너지 바우처 사업 안내</a></td>
+                  <td class="center">2026-06-17</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-17</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-15</td>
+                  <td class="center">2026-12-31</td>
+                  <td class="center">26</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-error">파싱실패</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2860</td>
+                  <td class="center">취업지원</td>
+                  <td class="center">지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">[성남시] 성남시 청년 면접준비 지원사업 신청자 모집 공고</a></td>
+                  <td class="center">2026-06-17</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-17</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-15</td>
+                  <td class="center" style="color:#ef4444; font-weight:700;">모집완료시</td>
+                  <td class="center">37</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-ai">파싱완료</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2859</td>
+                  <td class="center">취업지원</td>
+                  <td class="center">미지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">[광명시] 광명시 청년 면접장 대여사업</a></td>
+                  <td class="center">2026-06-17</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-17</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-03-11</td>
+                  <td class="center">2026-12-31</td>
+                  <td class="center">17</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-warn">파싱검수필요</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2858</td>
+                  <td class="center">생활지원</td>
+                  <td class="center">지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">2026년 청년농업인 영농정착지원사업 2차 대상자 모집</a></td>
+                  <td class="center">2026-06-16</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-16</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-01</td>
+                  <td class="center">2026-07-10</td>
+                  <td class="center">33</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-ai">파싱완료</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2857</td>
+                  <td class="center">일경험지원</td>
+                  <td class="center">지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">[화성시] 2026년 하반기 신중년 재도약 희망일자리 참여자 모집 공고</a></td>
+                  <td class="center">2026-06-12</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-12</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-08</td>
+                  <td class="center">2026-06-21</td>
+                  <td class="center">288</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell">
+                    <span class="badge-loading">
+                      <i class="icon" data-lucide="loader" style="width:11px;height:11px;"></i> 파싱중
+                    </span>
+                  </td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2856</td>
+                  <td class="center">일경험지원</td>
+                  <td class="center">지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">청년창비사 퓨처 오토케어 역량강화 직무 교육생 모집(1기~5기)</a></td>
+                  <td class="center">2026-06-12</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-15</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-12</td>
+                  <td class="center">2026-06-24</td>
+                  <td class="center">218</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-ai">파싱완료</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+                <tr>
+                  <td class="center">2855</td>
+                  <td class="center">생활지원</td>
+                  <td class="center">지원</td>
+                  <td><a class="job-link" href="admin-job-ai-parse.html">[가평군] 2026년 2분기 가평군 청년 1인 가구 월세 지원사업 공고</a></td>
+                  <td class="center">2026-06-11</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-15</td>
+                  <td class="center">김아람</td>
+                  <td class="center">2026-06-15</td>
+                  <td class="center">2026-06-30</td>
+                  <td class="center">133</td>
+                  <td class="center"><select class="inline-select"><option>노출</option><option>미노출</option></select></td>
+                  <td class="ai-col-cell"><span class="badge badge-error">파싱실패</span></td>
+                  <td class="center"><a href="admin-job-ai-parse.html" style="color:#4aa3df;">미리보기</a></td>
+                  <td class="center"><a href="#" style="color:#ef4444;">삭제</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <a href="#" aria-label="처음">«</a>
+            <a href="#" aria-label="이전">‹</a>
+            <a href="#" class="is-active">1</a>
+            <a href="#">2</a>
+            <a href="#">3</a>
+            <a href="#">4</a>
+            <a href="#">5</a>
+            <a href="#">6</a>
+            <a href="#">7</a>
+            <a href="#">8</a>
+            <a href="#">9</a>
+            <a href="#">10</a>
+            <a href="#" aria-label="다음">›</a>
+            <a href="#" aria-label="마지막">»</a>
+          </div>
+        </section>
+
+      </section>
+    </div>
+  </main>
+  <script src="../js/ai-service-screens.js"></script>
+</body>
+</html>

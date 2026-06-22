@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-ADMIN-PARSE-RESULT | AI 파싱 결과 조회</title>
+  <link rel="stylesheet" href="../css/ai-service-screens.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body class="has-proto-bar">
+  <!-- 프로토타입 컨트롤 — 화면 영역 밖 고정 -->
+  <div class="proto-fixed-bar" aria-hidden="true">
+    <span class="proto-bar-label">▶ 프로토타입</span>
+    <span style="font-size:11px; color:#94a3b8; font-weight:700;">JOBAIF-05-006 AI 파싱 결과 조회 (읽기 전용)</span>
+  </div>
+
+  <main class="admin-shell">
+    <header class="admin-topbar">
+      <div class="admin-logo"><span><small>일자리플랫폼</small>잡아바 관리자화면</span></div>
+      <nav class="admin-nav" aria-label="관리자 상단 메뉴">
+        <span class="is-active">지원정책관리</span>
+        <span>회원관리</span>
+        <span>채용플랫폼관리</span>
+        <span>참여/소통</span>
+        <span>취업역량관리</span>
+        <span>홍보관리</span>
+        <span>고객센터</span>
+        <span>통계관리</span>
+        <span>시스템관리</span>
+      </nav>
+      <div class="admin-tools">
+        <button class="admin-tool-btn" type="button">에이스카운터</button>
+        <button class="admin-tool-btn" type="button">구글 애널리틱스</button>
+        <button class="admin-tool-btn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <h2>지원정책관리</h2>
+        <nav class="admin-menu" aria-label="관리자 좌측 메뉴">
+          <span>일자리지원사업</span>
+          <span class="is-active">○ 일자리지원사업</span>
+          <span>기업지원정책</span>
+          <span>○ 기업지원정책</span>
+          <span>취업교육</span>
+          <span>○ 취업교육 API</span>
+          <span>대외활동</span>
+          <span>시나리오관리</span>
+          <span>공간정보</span>
+        </nav>
+      </aside>
+
+      <section class="admin-content">
+        <div class="admin-titlebar" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <a href="admin-job-ai-parse.html" style="color:#4aa3df; text-decoration:none; font-size:13px; font-weight:800;">
+              ← 공고 등록
+            </a>
+            <span style="color:#9ca3af; font-size:13px;">›</span>
+            <h1 style="margin:0; font-size:16px;">AI 파싱 결과 조회</h1>
+          </div>
+          <span class="badge badge-ai">매칭 준비 완료</span>
+        </div>
+
+        <!-- 파싱 메타 정보 -->
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>파싱 결과 요약</h2>
+            <span class="badge badge-muted">읽기 전용 · 수정이 필요하면 공고 등록 화면에서 직접 수정하세요.</span>
+          </div>
+          <div class="admin-panel-body">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <i class="icon" data-lucide="file-text" style="width:16px;height:16px;color:#475569;"></i>
+                <strong style="font-size:14px;">2026년 장애인일자리사업 참여자 모집공고.pdf</strong>
+                <span class="meta-line" style="margin:0;">1.8 MB</span>
+              </div>
+              <div style="display:flex; gap:6px; margin-left:auto;">
+                <span class="badge badge-ai">추출 15건</span>
+                <span class="meta-line" style="margin:0; align-self:center;">파싱 일시 2026.06.18 14:23</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 파싱 결과 읽기 전용 -->
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>파싱된 매칭 데이터</h2>
+          </div>
+          <div class="admin-panel-body">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>필드</th>
+                  <th>파싱 결과</th>
+                  <th>신뢰도</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>공고 제목</td>
+                  <td>[양평군] 2026년 장애인일자리사업 참여자 모집공고</td>
+                  <td><span class="badge badge-ai">99%</span></td>
+                </tr>
+                <tr>
+                  <td>기관명</td>
+                  <td>(사)경기도지체장애인협회 양평군지회</td>
+                  <td><span class="badge badge-ai">97%</span></td>
+                </tr>
+                <tr>
+                  <td>채용 직종</td>
+                  <td>행정지원</td>
+                  <td><span class="badge badge-ai">91%</span></td>
+                </tr>
+                <tr>
+                  <td>근무 지역</td>
+                  <td>경기 양평군</td>
+                  <td><span class="badge badge-ai">95%</span></td>
+                </tr>
+                <tr>
+                  <td>고용형태</td>
+                  <td>기간제</td>
+                  <td><span class="badge badge-warn">74%</span></td>
+                </tr>
+                <tr>
+                  <td>근무시간</td>
+                  <td>주 20시간</td>
+                  <td><span class="badge badge-ai">93%</span></td>
+                </tr>
+                <tr>
+                  <td>급여</td>
+                  <td>월 1,050,000원</td>
+                  <td><span class="badge badge-ai">96%</span></td>
+                </tr>
+                <tr>
+                  <td>경력 조건</td>
+                  <td>무관</td>
+                  <td><span class="badge badge-ai">88%</span></td>
+                </tr>
+                <tr>
+                  <td>학력 조건</td>
+                  <td>무관</td>
+                  <td><span class="badge badge-ai">85%</span></td>
+                </tr>
+                <tr>
+                  <td>자격증 우대</td>
+                  <td>사회복지 관련 자격 우대</td>
+                  <td><span class="badge badge-warn">62%</span></td>
+                </tr>
+                <tr>
+                  <td>취업우대 조건</td>
+                  <td>장애인 등록자</td>
+                  <td><span class="badge badge-ai">98%</span></td>
+                </tr>
+                <tr>
+                  <td>접수 시작일</td>
+                  <td>2026-06-18</td>
+                  <td><span class="badge badge-ai">98%</span></td>
+                </tr>
+                <tr>
+                  <td>마감일</td>
+                  <td>2026-06-24</td>
+                  <td><span class="badge badge-ai">96%</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- 매칭 키워드 -->
+            <div style="margin-top:16px;">
+              <strong style="font-size:13px; color:#374151; display:block; margin-bottom:8px;">매칭 키워드</strong>
+              <div class="keyword-list">
+                <span class="keyword-chip">장애인 일자리</span>
+                <span class="keyword-chip">공공기관</span>
+                <span class="keyword-chip">행정지원</span>
+                <span class="keyword-chip">양평군</span>
+                <span class="keyword-chip">기간제</span>
+                <span class="keyword-chip">주 20시간</span>
+                <span class="keyword-chip">복지혜택</span>
+              </div>
+            </div>
+
+            <p class="meta-line" style="margin-top:14px;">
+              <i class="icon" data-lucide="info" style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"></i>
+              신뢰도가 낮은 항목(~74%)은 공고 등록 화면에서 공고 내용을 확인 후 필요 시 직접 수정하세요.
+            </p>
+          </div>
+
+          <div class="admin-actions">
+            <a class="btn" href="admin-job-ai-parse.html">
+              <i class="icon" data-lucide="arrow-left"></i> 공고 등록으로
+            </a>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+  <script src="../js/ai-service-screens.js"></script>
+</body>
+</html>

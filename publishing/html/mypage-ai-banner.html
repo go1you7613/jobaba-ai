@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-MYPAGE-DASHBOARD | 마이페이지 AI 매칭 배너</title>
+  <link rel="stylesheet" href="../css/ai-matching-banner.css?v=20260612-data-source">
+</head>
+<body>
+  <main class="demo-page" data-ai-banner data-initial-state="insufficient">
+    <div class="demo-shell">
+      <header class="demo-topbar">
+        <a class="demo-brand" href="#" aria-label="잡아바">
+          <span class="demo-brand-mark">J</span>
+          JOBABA
+        </a>
+        <nav class="demo-nav" aria-label="주요 메뉴">
+          <span>채용정보</span>
+          <span>지원정책</span>
+          <span>취업지원</span>
+          <span>참여소통</span>
+        </nav>
+        <div class="demo-user">마이페이지 · 홍길동 님</div>
+      </header>
+
+      <section class="demo-control-panel" aria-label="배너 상태 예시 전환">
+        <div class="state-switcher">
+          <button type="button" data-ai-state="noResume">이력서 없음</button>
+          <button type="button" data-ai-state="needsResumeChoice">기준 미선택</button>
+          <button type="button" data-ai-state="insufficient">정보 부족</button>
+          <button type="button" data-ai-state="partial">부분 입력</button>
+          <button type="button" data-ai-state="complete">준비 완료</button>
+        </div>
+      </section>
+
+      <div class="mypage-layout">
+        <aside class="mypage-side">
+          <h2>마이페이지</h2>
+          <nav class="mypage-menu" aria-label="마이페이지 메뉴">
+            <span class="is-active">대시보드</span>
+            <span>이력서관리</span>
+            <span>입사지원관리</span>
+            <span>맞춤공고추천</span>
+            <span>회원정보 수정</span>
+          </nav>
+        </aside>
+
+        <section class="mypage-content">
+          <div class="mypage-head">
+            <h1>마이페이지 대시보드</h1>
+            <p>마이페이지에서는 정보 부족 상태를 먼저 알리고, 사용자가 바로 보완 흐름으로 들어갈 수 있게 합니다.</p>
+          </div>
+
+          <section class="ai-match-banner" aria-labelledby="mypageAiMatchTitle">
+            <div class="ai-match-main">
+              <div class="ai-match-score" data-ai-score-ring aria-label="AI 매칭 입력 완료율">
+                <div class="ai-match-score-inner">
+                  <strong data-ai-score-text>46</strong>
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="ai-match-copy">
+                <span class="ai-match-kicker" data-ai-label>정보 부족</span>
+                <h2 id="mypageAiMatchTitle" data-ai-title>AI 매칭 서비스 제공을 위한 정보가 부족해요</h2>
+                <p data-ai-desc>현재 46% 입력되었습니다. 관심키워드, 고용형태, 취업우대 정보를 보완하면 추천 정확도가 높아집니다.</p>
+                <div class="ai-match-meta" data-ai-chips></div>
+                <div class="ai-match-context" data-ai-context></div>
+              </div>
+            </div>
+            <div class="ai-match-actions">
+              <button class="ai-secondary-btn" type="button" data-ai-profile-action>회원정보 보완</button>
+              <button class="ai-primary-btn" type="button" data-ai-resume-action>이력서 보완</button>
+            </div>
+          </section>
+
+          <section class="missing-panel" data-missing-panel aria-label="매칭 정보 보완 항목">
+            <h2>보완이 필요한 항목</h2>
+            <div class="missing-group-grid" data-missing-groups></div>
+          </section>
+
+          <div class="resume-card-grid" aria-label="이력서 요약">
+            <article class="resume-mini-card" data-resume-card="resume-001">
+              <div class="resume-card-head">
+                <strong>공공기관 행정지원 이력서</strong>
+                <span class="resume-base-badge" data-resume-base-badge hidden>현재 기준</span>
+              </div>
+              <span>최근 수정 2026.06.10</span>
+              <em>46%</em>
+              <button type="button" data-select-resume="resume-001">매칭 기준으로 사용</button>
+            </article>
+            <article class="resume-mini-card" data-resume-card="resume-002">
+              <div class="resume-card-head">
+                <strong>콘텐츠 운영 담당자 이력서</strong>
+                <span class="resume-base-badge" data-resume-base-badge hidden>현재 기준</span>
+              </div>
+              <span>최근 수정 2026.05.28</span>
+              <em>71%</em>
+              <button type="button" data-select-resume="resume-002">매칭 기준으로 사용</button>
+            </article>
+            <article class="resume-mini-card" data-resume-card="resume-003">
+              <div class="resume-card-head">
+                <strong>청년지원사업 운영 이력서</strong>
+                <span class="resume-base-badge" data-resume-base-badge hidden>현재 기준</span>
+              </div>
+              <span>최근 수정 2026.05.03</span>
+              <em>보완 필요</em>
+              <button type="button" data-select-resume="resume-003">매칭 기준으로 사용</button>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="../js/ai-matching-banner.js?v=20260612-data-source"></script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-ADMIN-JOB-DETAIL | 일자리지원사업 상세/수정</title>
+  <link rel="stylesheet" href="../css/ai-service-screens.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    .meta-row {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 10px 0 12px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 4px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .meta-row strong { color: #1f2937; font-weight: 700; }
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 18px;
+      font-size: 13px;
+    }
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 18px;
+      font-size: 13px;
+    }
+    .form-table td label { display: inline-flex; align-items: center; gap: 4px; }
+    .ai-parse-card .admin-panel-head {
+      background: #f0fdf4;
+      border-bottom-color: #bbf7d0;
+    }
+    .ai-parse-card[data-current-state="parsing"] .admin-panel-head { background: #eff6ff; border-bottom-color: #bfdbfe; }
+    .ai-parse-card[data-current-state="review"] .admin-panel-head { background: #fffbeb; border-bottom-color: #fde68a; }
+    .ai-parse-card[data-current-state="failed"] .admin-panel-head { background: #fef2f2; border-bottom-color: #fecaca; }
+    .ai-parse-card .status-panel { text-align: left; padding: 14px 16px; }
+    .confidence-warn {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #92400e;
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body class="has-proto-bar">
+  <!-- 프로토타입 컨트롤 — 화면 영역 밖 고정 -->
+  <div class="proto-fixed-bar" aria-hidden="true">
+    <span class="proto-bar-label">▶ 프로토타입 · AI 파싱 상태</span>
+    <div class="state-switcher">
+      <button class="state-btn" data-parse-state="parsing" type="button">파싱 중</button>
+      <button class="state-btn is-active" data-parse-state="done" type="button">파싱 완료</button>
+      <button class="state-btn" data-parse-state="review" type="button">파싱검수필요</button>
+      <button class="state-btn" data-parse-state="failed" type="button">파싱 실패</button>
+    </div>
+  </div>
+
+  <main class="admin-shell">
+    <header class="admin-topbar">
+      <div class="admin-logo"><span><small>일자리플랫폼</small>잡아바 관리자화면</span></div>
+      <nav class="admin-nav" aria-label="관리자 상단 메뉴">
+        <span class="is-active">지원정책관리</span>
+        <span>회원관리</span>
+        <span>채용플랫폼관리</span>
+        <span>참여/소통</span>
+        <span>취업역량관리</span>
+        <span>홍보관리</span>
+        <span>고객센터</span>
+        <span>통계관리</span>
+        <span>시스템관리</span>
+      </nav>
+      <div class="admin-tools">
+        <button class="admin-tool-btn" type="button">에이스카운터</button>
+        <button class="admin-tool-btn" type="button">구글 애널리틱스</button>
+        <button class="admin-tool-btn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <h2>지원정책관리</h2>
+        <nav class="admin-menu" aria-label="관리자 좌측 메뉴">
+          <span>일자리지원사업</span>
+          <span class="is-active">○ 일자리지원사업</span>
+          <span>기업지원정책</span>
+          <span>○ 기업지원정책</span>
+          <span>취업교육</span>
+          <span>○ 취업교육 API</span>
+          <span>대외활동</span>
+          <span>시나리오관리</span>
+          <span>공간정보</span>
+        </nav>
+      </aside>
+
+      <section class="admin-content">
+        <div class="admin-titlebar">
+          <h1>일자리지원사업 상세/수정</h1>
+        </div>
+
+        <!-- ① AI 매칭 파싱 결과 — 상단 고정 카드 -->
+        <section class="admin-panel ai-parse-card" aria-labelledby="aiParseTitle">
+          <div class="admin-panel-head">
+            <h2 id="aiParseTitle">
+              <i class="icon" data-lucide="sparkles" style="width:16px;height:16px;"></i> AI 매칭 파싱
+            </h2>
+            <!-- 상태 뱃지 — JS가 현재 상태 외 모두 hidden 처리 -->
+            <span class="badge badge-info" data-pipeline-status="parsing">파싱 중</span>
+            <span class="badge badge-ai" data-pipeline-status="done">매칭 준비 완료</span>
+            <span class="badge badge-warn" data-pipeline-status="review">파싱검수필요</span>
+            <span class="badge badge-error" data-pipeline-status="failed">파싱 실패</span>
+          </div>
+          <div class="admin-panel-body" style="padding:0;">
+
+            <!-- 파싱 중 -->
+            <div class="status-panel is-visible" data-pipeline-status="parsing">
+              <div class="field-row" style="align-items:center; gap:12px; flex-wrap:wrap;">
+                <i class="icon" data-lucide="loader" style="width:18px;height:18px;color:#0369a1;animation:spin 1.2s linear infinite;flex-shrink:0;"></i>
+                <span class="meta-line" style="margin:0;">공고 저장 후 AI 파싱이 진행 중입니다. 잠시 후 새로고침하세요.</span>
+              </div>
+            </div>
+
+            <!-- 파싱 완료 -->
+            <div class="status-panel is-visible" data-pipeline-status="done">
+              <div class="field-row" style="align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="meta-line" style="margin:0;">파싱 일시 2026.06.18 14:23 &middot; 매칭 키워드 15건 추출 &middot; 구직자 매칭에 즉시 반영됩니다.</span>
+                <a class="btn" style="margin-left:auto; white-space:nowrap;" href="admin-job-ai-parse-review.html">
+                  <i class="icon" data-lucide="eye"></i> 파싱 결과 확인
+                </a>
+              </div>
+            </div>
+
+            <!-- 파싱검수필요 -->
+            <div class="status-panel is-visible" data-pipeline-status="review">
+              <div class="field-row" style="align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:280px;">
+                  <p class="meta-line" style="margin:0 0 4px;">파싱 일시 2026.06.19 09:11 &middot; 매칭 키워드 13건 추출</p>
+                  <div class="confidence-warn">
+                    <strong>신뢰도가 낮은 항목이 있습니다.</strong> 파싱 결과를 확인하고, 필요 시 공고 내용을 직접 수정하세요.<br>
+                    ↳ 고용형태 <span class="badge badge-warn" style="font-size:11px;padding:1px 6px;vertical-align:middle;">74%</span>
+                    &nbsp;자격증우대 <span class="badge badge-warn" style="font-size:11px;padding:1px 6px;vertical-align:middle;">62%</span>
+                  </div>
+                </div>
+                <a class="btn" style="white-space:nowrap; align-self:flex-end;" href="admin-job-ai-parse-review.html">
+                  <i class="icon" data-lucide="eye"></i> 파싱 결과 확인
+                </a>
+              </div>
+            </div>
+
+            <!-- 파싱 실패 -->
+            <div class="status-panel is-visible" data-pipeline-status="failed">
+              <div class="field-row" style="align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="meta-line" style="margin:0;">파싱에 실패했습니다. 첨부파일 형식 및 용량을 확인 후 재시도하세요.</span>
+                <button class="btn btn-danger" type="button" style="white-space:nowrap; margin-left:auto;">
+                  <i class="icon" data-lucide="rotate-cw"></i> 재시도
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ② 공고 등록/수정 폼 -->
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>일자리지원사업 기본정보</h2>
+            <span class="badge badge-error" style="font-size:11px;">* 필수 입력</span>
+          </div>
+          <div class="admin-panel-body">
+
+            <!-- 메타 정보 (읽기 전용) -->
+            <div class="meta-row">
+              <span>등록자: <strong>김아람</strong></span>
+              <span>등록일: <strong>2026-06-19 15:31:50</strong></span>
+              <span>조회수: <strong>12</strong></span>
+              <span>바로가기수: <strong>2</strong></span>
+            </div>
+
+            <table class="form-table" aria-label="공고 기본정보">
+              <tr>
+                <th>정책구분 *</th>
+                <td>
+                  <select class="field">
+                    <option>일경험지원</option>
+                    <option>취업지원</option>
+                    <option>생활지원</option>
+                  </select>
+                </td>
+                <th>지원사업</th>
+                <td>
+                  <label><input type="checkbox" checked> 지원금 지원사업</label>
+                </td>
+              </tr>
+              <tr>
+                <th>일자리지원사업명 *</th>
+                <td colspan="3">
+                  <input class="field" value="[양평군] 2026년 장애인일자리사업 참여자 모집공고 (4차 재공고)">
+                </td>
+              </tr>
+              <tr>
+                <th>노출여부</th>
+                <td>
+                  <select class="field">
+                    <option>노출</option>
+                    <option>미노출</option>
+                  </select>
+                </td>
+                <th>태그입력</th>
+                <td>
+                  <input class="field" value="장애인일자리 장애인일자리사업 한국지체장애인협회 양평군">
+                </td>
+              </tr>
+              <tr>
+                <th>신청기간 *</th>
+                <td colspan="3">
+                  <div class="field-row" style="align-items:center; flex-wrap:wrap; gap:8px;">
+                    <input class="field" type="date" value="2026-06-18" style="max-width:148px;">
+                    <span>~</span>
+                    <input class="field" type="date" value="2026-06-24" style="max-width:148px;">
+                    <span style="font-size:12px; color:#6b7280; margin-left:8px;">마감 구분:</span>
+                    <label><input type="radio" name="applyStatus" value="undecided"> 미정</label>
+                    <label><input type="radio" name="applyStatus" value="always"> 상시</label>
+                    <label><input type="radio" name="applyStatus" value="closed"> 모집완료</label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>지원대상 *</th>
+                <td colspan="3">
+                  <textarea class="textarea">만 18세 이상 장애인복지법상 등록된 미취업 장애인</textarea>
+                </td>
+              </tr>
+              <tr>
+                <th>지역</th>
+                <td colspan="3">
+                  <div class="checkbox-grid">
+                    <label><input type="checkbox"> 경기전체</label>
+                    <label><input type="checkbox"> 가평군</label>
+                    <label><input type="checkbox"> 고양시</label>
+                    <label><input type="checkbox"> 과천시</label>
+                    <label><input type="checkbox"> 광명시</label>
+                    <label><input type="checkbox"> 광주시</label>
+                    <label><input type="checkbox"> 구리시</label>
+                    <label><input type="checkbox"> 군포시</label>
+                    <label><input type="checkbox"> 김포시</label>
+                    <label><input type="checkbox"> 남양주시</label>
+                    <label><input type="checkbox"> 동두천시</label>
+                    <label><input type="checkbox"> 부천시</label>
+                    <label><input type="checkbox"> 성남시</label>
+                    <label><input type="checkbox"> 수원시</label>
+                    <label><input type="checkbox"> 시흥시</label>
+                    <label><input type="checkbox"> 안산시</label>
+                    <label><input type="checkbox"> 안성시</label>
+                    <label><input type="checkbox"> 안양시</label>
+                    <label><input type="checkbox"> 양주시</label>
+                    <label><input type="checkbox" checked> 양평군</label>
+                    <label><input type="checkbox"> 여주시</label>
+                    <label><input type="checkbox"> 연천군</label>
+                    <label><input type="checkbox"> 오산시</label>
+                    <label><input type="checkbox"> 용인시</label>
+                    <label><input type="checkbox"> 의왕시</label>
+                    <label><input type="checkbox"> 의정부시</label>
+                    <label><input type="checkbox"> 이천시</label>
+                    <label><input type="checkbox"> 파주시</label>
+                    <label><input type="checkbox"> 평택시</label>
+                    <label><input type="checkbox"> 포천시</label>
+                    <label><input type="checkbox"> 하남시</label>
+                    <label><input type="checkbox"> 화성시</label>
+                    <label><input type="checkbox"> 전국</label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>생애주기</th>
+                <td colspan="3">
+                  <div class="checkbox-grid">
+                    <label><input type="checkbox" checked> 전연령</label>
+                    <label><input type="checkbox" checked> 청년(19~39세)</label>
+                    <label><input type="checkbox" checked> 중장년(40~64세)</label>
+                    <label><input type="checkbox"> 노년(65세~)</label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>특화대상</th>
+                <td colspan="3">
+                  <div class="radio-row">
+                    <label><input type="radio" name="specialized" value="none"> 해당없음</label>
+                    <label><input type="radio" name="specialized" value="women"> 경력단절여성</label>
+                    <label><input type="radio" name="specialized" value="disabled" checked> 장애인</label>
+                    <label><input type="radio" name="specialized" value="multicultural"> 다문화/새터민</label>
+                    <label><input type="radio" name="specialized" value="lowincome"> 저소득층</label>
+                    <label><input type="radio" name="specialized" value="newlywed"> 신혼부부</label>
+                    <label><input type="radio" name="specialized" value="multichild"> 다자녀</label>
+                    <label><input type="radio" name="specialized" value="foreigner"> 외국인(재외국인)</label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>성별</th>
+                <td colspan="3">
+                  <div class="radio-row">
+                    <label><input type="radio" name="gender" value="all" checked> 구분없음</label>
+                    <label><input type="radio" name="gender" value="male"> 남성</label>
+                    <label><input type="radio" name="gender" value="female"> 여성</label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>취업상태</th>
+                <td colspan="3">
+                  <div class="radio-row">
+                    <label><input type="radio" name="employStatus" value="none"> 해당없음</label>
+                    <label><input type="radio" name="employStatus" value="seeker" checked> 구직자</label>
+                    <label><input type="radio" name="employStatus" value="employed"> 재직자</label>
+                    <label><input type="radio" name="employStatus" value="startup"> (예비)창업자</label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>신청방법</th>
+                <td colspan="3">
+                  <div class="checkbox-grid">
+                    <label><input type="checkbox" checked> 방문 접수</label>
+                    <label><input type="checkbox"> 전화 접수</label>
+                    <label><input type="checkbox" checked> 이메일 접수</label>
+                    <label><input type="checkbox"> 온라인 접수</label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>상세페이지 URL</th>
+                <td colspan="3">
+                  <input class="field" type="url" placeholder="https://">
+                </td>
+              </tr>
+            </table>
+          </div>
+        </section>
+
+        <!-- ③ 기관정보 -->
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>기관정보</h2>
+          </div>
+          <div class="admin-panel-body">
+            <table class="form-table" aria-label="기관정보">
+              <colgroup>
+                <col style="width:150px;">
+                <col>
+              </colgroup>
+              <tr>
+                <th>주최기관</th>
+                <td>
+                  <div class="field-row" style="align-items:center;">
+                    <input class="field" value="(사)경기도지체장애인협회 양평군지회">
+                    <button class="btn" type="button" style="white-space:nowrap; flex-shrink:0;">
+                      <i class="icon" data-lucide="search"></i> 찾기
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </section>
+
+        <!-- 하단 액션 -->
+        <div class="admin-actions">
+          <a class="btn" href="admin-job-list.html">목록</a>
+          <button class="btn btn-primary" type="button">
+            <i class="icon" data-lucide="save"></i> 저장
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/ai-service-screens.js"></script>
+  <script>
+    // 페이지 로드 시 활성 proto 버튼의 상태로 패널 초기화
+    (function () {
+      var activeBtn = document.querySelector('[data-parse-state].is-active');
+      if (!activeBtn) return;
+      var state = activeBtn.dataset.parseState;
+      document.querySelectorAll('[data-pipeline-status]').forEach(function (el) {
+        el.classList.toggle('hidden', el.dataset.pipelineStatus !== state);
+      });
+    })();
+  </script>
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</body>
+</html>

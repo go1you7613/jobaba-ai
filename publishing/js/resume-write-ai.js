@@ -5,6 +5,7 @@ const modalFooter = document.querySelector("#modalFooter");
 const resumeStepView = document.querySelector("#resumeStepView");
 const jobSelectView = document.querySelector("#jobSelectView");
 const areaSelectView = document.querySelector("#areaSelectView");
+const panelScrollArea = document.querySelector("#panelScrollArea");
 const helloTitle = document.querySelector("#helloTitle");
 const helloCopy = document.querySelector("#helloCopy");
 const firstUserChoices = document.querySelector("#firstUserChoices");
@@ -46,9 +47,12 @@ const reviewPanel = document.querySelector("#panel-review");
 const selectedPreferenceItems = document.querySelector("#selectedPreferenceItems");
 const introAttachmentInput = document.querySelector("#introAttachmentInput");
 const introAttachmentName = document.querySelector("#introAttachmentName");
+const saveErrorBanner = document.querySelector("#saveErrorBanner");
+const memberSyncModal = document.querySelector("#memberSyncModal");
+const parsingResultView = document.querySelector("#parsingResultView");
 const tabs = Array.from(document.querySelectorAll(".tab"));
 const panels = Array.from(document.querySelectorAll(".content-panel"));
-const initialTabStatuses = ["진행중", "대기", "확인 필요", "대기", "대기", "대기", "초안", "마지막", "대기"];
+const initialTabStatuses = ["부분작성", "작성완료", "부분작성", "미작성", "미작성", "미작성", "부분작성", "작성완료", "대기"];
 const tabGuides = [
   null,
   {
@@ -175,9 +179,9 @@ let jobState = "has";
 let activeTab = 0;
 let uploadLoadingTimer;
 let uploadNoticeAnchor;
-let activeLargeId = jobCatalog[1].id;
-let activeMiddleId = jobCatalog[1].middle[0].id;
-let selectedJobs = [];
+let activeLargeId = jobCatalog[0].id;
+let activeMiddleId = jobCatalog[0].middle[1].id;
+let selectedJobs = ["일반 사무원"];
 let selectedAreas = ["경기 > 고양시", "경기 > 부천시", "서울특별시"];
 const completedTabs = new Set();
 
@@ -218,6 +222,18 @@ function updateWorkspaceGuide() {
 }
 
 function showJobSelectView() {
+  if (selectedJobs.length > 0) {
+    const firstJob = selectedJobs[0];
+    outer: for (const large of jobCatalog) {
+      for (const mid of large.middle) {
+        if (mid.small.includes(firstJob)) {
+          activeLargeId = large.id;
+          activeMiddleId = mid.id;
+          break outer;
+        }
+      }
+    }
+  }
   resumeStepView.classList.add("hidden");
   resumeStepView.classList.remove("flex");
   jobSelectView.classList.remove("hidden");
@@ -249,6 +265,334 @@ function hideAreaSelectView() {
   resumeStepView.classList.remove("hidden");
   resumeStepView.classList.add("flex");
   modalFooter.classList.remove("hidden");
+}
+
+// ============================================================
+// JOBAIF-02-003 필수값 유효성 검사 — 헬퍼
+// ============================================================
+
+function isFieldFilled(field) {
+  if (field.tagName === "SELECT") return field.selectedIndex > 0;
+  return field.value.trim() !== "";
+}
+
+function markFieldError(field, message) {
+  field.classList.add("field-error-state");
+  const label = field.closest("label");
+  if (label) {
+    const err = document.createElement("p");
+    err.className = "validate-error";
+    err.textContent = message;
+    label.appendChild(err);
+  }
+}
+
+function markAreaError(container, message) {
+  const err = document.createElement("p");
+  err.className = "validate-error";
+  err.textContent = message;
+  container.appendChild(err);
+}
+
+function clearFieldErrors(container) {
+  container.querySelectorAll(".validate-error").forEach((el) => el.remove());
+  container.querySelectorAll(".field-error-state").forEach((el) => {
+    el.classList.remove("field-error-state");
+  });
+}
+
+function scrollToFirstError(panel) {
+  const first = panel.querySelector(".field-error-state, .validate-error");
+  if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function updateTabStatus(tabIndex, status) {
+  initialTabStatuses[tabIndex] = status;
+}
+
+// ============================================================
+// JOBAIF-02-003 섹션별 validator
+// ============================================================
+
+function validateBasic() {
+  const panel = document.querySelector("#panel-basic");
+  clearFieldErrors(panel);
+  let valid = true;
+
+  if (!workspaceResumeTitle.value.trim()) {
+    markFieldError(workspaceResumeTitle, "이력서 제목을 입력해 주세요.");
+    valid = false;
+  }
+
+  if (jobState === "none" && selectedJobs.length === 0) {
+    markAreaError(document.querySelector("#jobNoneState"), "희망직종을 1개 이상 선택해 주세요.");
+    valid = false;
+  }
+
+  if (!valid) scrollToFirstError(panel);
+  updateTabStatus(0, valid ? "작성완료" : "부분작성");
+  return valid;
+}
+
+function validateSchool() {
+  const panel = document.querySelector("#panel-school");
+  clearFieldErrors(panel);
+  let valid = true;
+  let anyEntryFilled = false;
+
+  panel.querySelectorAll(".school-entry").forEach((entry) => {
+    const selects = entry.querySelectorAll("select");
+    const inputs = entry.querySelectorAll("input");
+    const typeSelect = selects[0];
+    const schoolName = inputs[0];
+    const gradDate = inputs[1];
+    const statusSelect = selects[1];
+    const major = inputs[2];
+
+    const anyFilled = [typeSelect, schoolName, gradDate, statusSelect, major].some(isFieldFilled);
+    if (!anyFilled) return;
+    anyEntryFilled = true;
+
+    if (!isFieldFilled(typeSelect)) { markFieldError(typeSelect, "학력구분을 선택해 주세요."); valid = false; }
+    if (!isFieldFilled(schoolName)) { markFieldError(schoolName, "학교명을 입력해 주세요."); valid = false; }
+    if (!isFieldFilled(gradDate)) { markFieldError(gradDate, "졸업연월을 입력해 주세요."); valid = false; }
+    if (!isFieldFilled(statusSelect)) { markFieldError(statusSelect, "졸업상태를 선택해 주세요."); valid = false; }
+    if (!isFieldFilled(major)) { markFieldError(major, "전공을 입력해 주세요."); valid = false; }
+  });
+
+  if (!valid) scrollToFirstError(panel);
+  updateTabStatus(1, valid ? (anyEntryFilled ? "작성완료" : "미작성") : "부분작성");
+  return valid;
+}
+
+function validateCareer() {
+  const panel = document.querySelector("#panel-career");
+  clearFieldErrors(panel);
+  let valid = true;
+  let anyEntryFilled = false;
+
+  panel.querySelectorAll(".career-entry").forEach((entry) => {
+    const company = entry.querySelector(".career-company");
+    const start = entry.querySelector(".career-start");
+    const end = entry.querySelector(".career-end");
+    const isCurrent = entry.querySelector(".career-current").checked;
+
+    const anyFilled = isFieldFilled(company) || isFieldFilled(start) || (!isCurrent && isFieldFilled(end));
+    if (!anyFilled) return;
+    anyEntryFilled = true;
+
+    if (!isFieldFilled(company)) { markFieldError(company, "회사명을 입력해 주세요."); valid = false; }
+    if (!isFieldFilled(start)) { markFieldError(start, "입사년월을 입력해 주세요."); valid = false; }
+    if (!isCurrent && !isFieldFilled(end)) { markFieldError(end, "퇴사년월을 입력하거나 재직중을 선택해 주세요."); valid = false; }
+  });
+
+  if (!valid) scrollToFirstError(panel);
+  updateTabStatus(2, valid ? (anyEntryFilled ? "작성완료" : "미작성") : "부분작성");
+  return valid;
+}
+
+function validateActivity() {
+  const panel = document.querySelector("#panel-activity");
+  clearFieldErrors(panel);
+  let valid = true;
+  let anyEntryFilled = false;
+
+  panel.querySelectorAll(".activity-entry").forEach((entry) => {
+    const typeSelect = entry.querySelectorAll("select")[0];
+    const actName = entry.querySelectorAll("input")[0];
+    const startDate = entry.querySelectorAll("input")[1];
+    const endDate = entry.querySelectorAll("input")[2];
+
+    const anyFilled = [typeSelect, actName, startDate, endDate].some(isFieldFilled);
+    if (!anyFilled) return;
+    anyEntryFilled = true;
+
+    if (!isFieldFilled(typeSelect)) { markFieldError(typeSelect, "활동구분을 선택해 주세요."); valid = false; }
+    if (!isFieldFilled(actName)) { markFieldError(actName, "대외활동명을 입력해 주세요."); valid = false; }
+    if (!isFieldFilled(startDate)) { markFieldError(startDate, "시작년월을 입력해 주세요."); valid = false; }
+    if (!isFieldFilled(endDate)) { markFieldError(endDate, "종료년월을 입력해 주세요."); valid = false; }
+  });
+
+  if (!valid) scrollToFirstError(panel);
+  updateTabStatus(3, valid ? (anyEntryFilled ? "작성완료" : "미작성") : "부분작성");
+  return valid;
+}
+
+function validateCredentialSet(entryClass, getFields, container) {
+  let valid = true;
+  let anyFilled = false;
+  container.querySelectorAll(`.${entryClass}`).forEach((entry) => {
+    const fields = getFields(entry);
+    if (!fields.some((f) => isFieldFilled(f.el))) return;
+    anyFilled = true;
+    fields.forEach((f) => {
+      if (!isFieldFilled(f.el)) { markFieldError(f.el, f.msg); valid = false; }
+    });
+  });
+  return { valid, anyFilled };
+}
+
+function validateCredential() {
+  const panel = document.querySelector("#panel-credential");
+  clearFieldErrors(panel);
+  let allValid = true;
+
+  const edu = validateCredentialSet("education-entry", (entry) => {
+    const inp = entry.querySelectorAll("input");
+    return [
+      { el: inp[0], msg: "교육명을 입력해 주세요." },
+      { el: inp[1], msg: "교육기관을 입력해 주세요." },
+      { el: inp[2], msg: "시작년월을 입력해 주세요." },
+      { el: inp[3], msg: "종료년월을 입력해 주세요." },
+    ];
+  }, document.querySelector("#educationEntryList"));
+
+  const cert = validateCredentialSet("certificate-entry", (entry) => {
+    const inp = entry.querySelectorAll("input");
+    return [
+      { el: inp[0], msg: "자격증명을 입력해 주세요." },
+      { el: inp[1], msg: "발행처를 입력해 주세요." },
+      { el: inp[2], msg: "취득년월을 입력해 주세요." },
+    ];
+  }, document.querySelector("#certificateEntryList"));
+
+  const award = validateCredentialSet("award-entry", (entry) => {
+    const inp = entry.querySelectorAll("input");
+    return [
+      { el: inp[0], msg: "수상명을 입력해 주세요." },
+      { el: inp[1], msg: "수여기관을 입력해 주세요." },
+      { el: inp[2], msg: "수상년월을 입력해 주세요." },
+    ];
+  }, document.querySelector("#awardEntryList"));
+
+  const lang = validateCredentialSet("language-entry", (entry) => {
+    const sel = entry.querySelectorAll("select");
+    const inp = entry.querySelectorAll("input");
+    return [
+      { el: sel[0], msg: "언어를 선택해 주세요." },
+      { el: inp[0], msg: "언어시험명을 입력해 주세요." },
+      { el: inp[1], msg: "점수/급을 입력해 주세요." },
+      { el: inp[2], msg: "취득년월을 입력해 주세요." },
+    ];
+  }, document.querySelector("#languageEntryList"));
+
+  if (!edu.valid || !cert.valid || !award.valid || !lang.valid) allValid = false;
+  if (!allValid) scrollToFirstError(panel);
+  updateTabStatus(4, allValid ? "작성완료" : "부분작성");
+  return allValid;
+}
+
+function validatePreference() {
+  const panel = document.querySelector("#panel-preference");
+  clearFieldErrors(panel);
+  let valid = true;
+
+  const veteranSelect = document.querySelector("#veteranTypeSelect");
+  if (veteranSelect && veteranSelect.value === "군필") {
+    const branchSelect = document.querySelector("#veteranBranchSelect");
+    const startInput = document.querySelector("#veteranStartInput");
+    const endInput = document.querySelector("#veteranEndInput");
+    const rankSelect = document.querySelector("#veteranRankSelect");
+    if (!isFieldFilled(branchSelect)) { markFieldError(branchSelect, "군별을 선택해 주세요."); valid = false; }
+    if (!isFieldFilled(startInput)) { markFieldError(startInput, "입대년월을 입력해 주세요."); valid = false; }
+    if (!isFieldFilled(endInput)) { markFieldError(endInput, "전역년월을 입력해 주세요."); valid = false; }
+    if (!isFieldFilled(rankSelect)) { markFieldError(rankSelect, "제대계급을 선택해 주세요."); valid = false; }
+  }
+
+  if (!valid) scrollToFirstError(panel);
+  updateTabStatus(5, valid ? "작성완료" : "부분작성");
+  return valid;
+}
+
+function validateIntro() {
+  const panel = document.querySelector("#panel-intro");
+  clearFieldErrors(panel);
+
+  const titleInput = document.querySelector("#introTitle");
+  const bodyTextarea = document.querySelector("#introBody");
+  const hasAttachment = introAttachmentInput && introAttachmentInput.files.length > 0;
+  const titleFilled = titleInput && titleInput.value.trim() !== "";
+  const bodyFilled = bodyTextarea && bodyTextarea.value.trim() !== "";
+
+  if (!titleFilled && !bodyFilled && !hasAttachment) {
+    updateTabStatus(6, "미작성");
+    return true;
+  }
+
+  let valid = true;
+  if (!hasAttachment) {
+    if (!titleFilled) { markFieldError(titleInput, "자기소개서 제목을 입력해 주세요."); valid = false; }
+    if (!bodyFilled) { markFieldError(bodyTextarea, "자기소개서 본문을 입력하거나 파일을 첨부해 주세요."); valid = false; }
+  }
+
+  if (!valid) scrollToFirstError(panel);
+  updateTabStatus(6, valid ? "작성완료" : "부분작성");
+  return valid;
+}
+
+function validateHope() {
+  const panel = document.querySelector("#panel-hope");
+  clearFieldErrors(panel);
+  let valid = true;
+
+  if (selectedAreas.length === 0) {
+    const areaSection = document.querySelector("#hopeSelectedAreaList").closest("section");
+    markAreaError(areaSection, "근무지역을 1개 이상 선택해 주세요.");
+    valid = false;
+  }
+
+  const hasEmployment = panel.querySelectorAll(".employment-option[aria-pressed='true']").length > 0;
+  if (!hasEmployment) {
+    const empSection = panel.querySelector(".employment-option").closest("section");
+    markAreaError(empSection, "고용형태를 1개 이상 선택해 주세요.");
+    valid = false;
+  }
+
+  if (!valid) scrollToFirstError(panel);
+  updateTabStatus(7, valid ? "작성완료" : "부분작성");
+  return valid;
+}
+
+function validateSection(tabIndex) {
+  switch (tabIndex) {
+    case 0: return validateBasic();
+    case 1: return validateSchool();
+    case 2: return validateCareer();
+    case 3: return validateActivity();
+    case 4: return validateCredential();
+    case 5: return validatePreference();
+    case 6: return validateIntro();
+    case 7: return validateHope();
+    default: return true;
+  }
+}
+
+function showMemberSyncModal() {
+  memberSyncModal.classList.remove("hidden");
+  memberSyncModal.classList.add("flex");
+}
+
+function hideMemberSyncModal() {
+  memberSyncModal.classList.add("hidden");
+  memberSyncModal.classList.remove("flex");
+}
+
+function showSaveError() {
+  if (!saveErrorBanner) return;
+  saveErrorBanner.classList.remove("hidden");
+  panelScrollArea.scrollTop = 0;
+}
+
+function hideSaveError() {
+  if (saveErrorBanner) saveErrorBanner.classList.add("hidden");
+}
+
+function validateForSave() {
+  const partialIdx = initialTabStatuses.findIndex((status, idx) => idx < 8 && status === "부분작성");
+  if (partialIdx === -1) return true;
+  setTab(partialIdx);
+  showSaveError();
+  return false;
 }
 
 function getActiveLarge() {
@@ -441,8 +785,18 @@ function closeWorkspace() {
   document.body.style.overflow = "";
 }
 
+function showParsingResult() {
+  scenarioView.hidden = true;
+  parsingResultView.classList.remove("hidden");
+}
+
+function hideParsingResult() {
+  parsingResultView.classList.add("hidden");
+}
+
 function startWorkspace() {
   scenarioView.hidden = true;
+  hideParsingResult();
   workspaceView.classList.remove("hidden");
   workspaceView.classList.add("grid");
   modalFooter.classList.remove("hidden");
@@ -453,6 +807,7 @@ function startWorkspace() {
 
 function showStartScreen() {
   scenarioView.hidden = false;
+  hideParsingResult();
   workspaceView.classList.add("hidden");
   workspaceView.classList.remove("grid");
   modalFooter.classList.add("hidden");
@@ -474,15 +829,57 @@ function showUploadLoading(fileName) {
   }, 3000);
 }
 
+// 프로토타입 파싱 결과 시뮬레이션 케이스 (순환)
+const PROTO_PARSE_CASES = [
+  {
+    title: "파싱 완료 — 확인이 필요한 항목이 있습니다.",
+    desc: "일부 항목의 매핑이 불확실합니다. 결과를 확인 후 이력서에 반영해 주세요.",
+    badges: [
+      { label: "검토 필요 3건", cls: "bg-orange-100 text-orange-700" },
+      { label: "미분류 1건", cls: "bg-slate-100 text-slate-600" },
+    ],
+  },
+  {
+    title: "파싱이 완료되었습니다.",
+    desc: "모든 항목이 정상적으로 분석되었습니다. 결과를 확인 후 이력서에 반영해 주세요.",
+    badges: [
+      { label: "반영 가능 12건", cls: "bg-green-100 text-green-700" },
+    ],
+  },
+  {
+    title: "파싱 완료 — 미분류 항목이 있습니다.",
+    desc: "섹션을 판단하지 못한 항목이 있습니다. 직접 섹션을 지정하거나 제외해 주세요.",
+    badges: [
+      { label: "반영 가능 9건", cls: "bg-green-100 text-green-700" },
+      { label: "미분류 3건", cls: "bg-slate-100 text-slate-600" },
+    ],
+  },
+];
+let protoParseIdx = 0;
+
 function showUploadComplete(fileName) {
   if (uploadNoticeAnchor && uploadNoticeAnchor.parentElement) {
     uploadNoticeAnchor.after(uploadCompleteNotice);
   }
+
+  const cas = PROTO_PARSE_CASES[protoParseIdx % PROTO_PARSE_CASES.length];
+  protoParseIdx++;
+
+  document.querySelector("#uploadCompleteTitle").textContent = cas.title;
+  document.querySelector("#uploadCompleteDesc").textContent = cas.desc;
+  document.querySelector("#uploadCompleteStatus").innerHTML = cas.badges
+    .map((b) => `<span class="rounded-full px-2.5 py-0.5 text-xs font-extrabold ${b.cls}">${b.label}</span>`)
+    .join("");
+
   uploadedFileName.textContent = fileName ? `업로드 파일: ${fileName}` : "";
   uploadCompleteNotice.classList.remove("hidden");
 }
 
 function setTab(index) {
+  hideSaveError();
+  panels.forEach((panel) => clearFieldErrors(panel));
+  if (!jobSelectView.classList.contains("hidden")) hideJobSelectView();
+  if (!areaSelectView.classList.contains("hidden")) hideAreaSelectView();
   activeTab = Math.max(0, Math.min(index, tabs.length - 1));
   tabs.forEach((tab, tabIndex) => {
     const isActive = tabIndex === activeTab;
@@ -496,9 +893,14 @@ function setTab(index) {
     tab.classList.toggle("text-slate-700", !isActive);
     numberIcon.classList.toggle("bg-geek-600", isActive || isCompleted);
     numberIcon.classList.toggle("bg-slate-200", !isActive && !isCompleted);
-    status.textContent = isCompleted ? "완료" : (isActive ? "진행중" : initialTabStatuses[tabIndex]);
-    status.classList.toggle("text-slate-400", !isActive && !isCompleted);
-    status.classList.toggle("text-geek-700", isCompleted);
+    const statusText = isActive ? "진행중" : initialTabStatuses[tabIndex];
+    status.textContent = statusText;
+    const colorClass = isActive ? "text-geek-700"
+      : statusText === "작성완료" ? "text-green-600"
+      : statusText === "부분작성" ? "text-amber-500"
+      : "text-slate-400";
+    const bold = statusText !== "미작성" && statusText !== "대기";
+    status.className = `text-xs ${bold ? "font-bold " : ""}${colorClass}`;
   });
   panels.forEach((panel, panelIndex) => panel.classList.toggle("hidden", panelIndex !== activeTab));
   const isFinalStep = activeTab >= 8;
@@ -512,11 +914,13 @@ function setTab(index) {
 
 function completeCurrentStep() {
   if (activeTab >= 8) {
+    if (!validateForSave()) return;
     completedTabs.add(activeTab);
     setTab(activeTab);
-    closeWorkspace();
+    showMemberSyncModal();
     return;
   }
+  if (!validateSection(activeTab)) return;
   completedTabs.add(activeTab);
   setTab(activeTab + 1);
 }
@@ -852,7 +1256,16 @@ resumeUploadInput.addEventListener("change", () => {
   if (!file) return;
   showUploadLoading(file.name);
 });
-document.querySelector("#confirmUploadAnalysis").addEventListener("click", startWorkspace);
+document.querySelector("#confirmUploadAnalysis").addEventListener("click", showParsingResult);
+document.querySelector("#startWorkspaceFromParsing").addEventListener("click", startWorkspace);
+document.querySelector("#showParsingProto").addEventListener("click", () => {
+  scenarioView.hidden = true;
+  hideParsingResult();
+  overlay.classList.remove("hidden");
+  overlay.classList.add("flex");
+  document.body.style.overflow = "hidden";
+  showParsingResult();
+});
 tabs.forEach((tab, index) => tab.addEventListener("click", () => setTab(index)));
 document.querySelector("#prevTab").addEventListener("click", () => {
   if (activeTab === 0) {
@@ -863,6 +1276,15 @@ document.querySelector("#prevTab").addEventListener("click", () => {
 });
 document.querySelector("#nextTab").addEventListener("click", () => setTab(activeTab + 1));
 completeStepButton.addEventListener("click", completeCurrentStep);
+document.querySelector("#saveErrorClose").addEventListener("click", hideSaveError);
+document.querySelector("#memberSyncUpdate").addEventListener("click", () => {
+  hideMemberSyncModal();
+  closeWorkspace();
+});
+document.querySelector("#memberSyncSkip").addEventListener("click", () => {
+  hideMemberSyncModal();
+  closeWorkspace();
+});
 addSchoolEntryButton.addEventListener("click", addSchoolEntry);
 schoolEntryList.addEventListener("click", (event) => {
   const removeButton = event.target.closest(".school-remove");
@@ -940,3 +1362,16 @@ renumberCareerEntries();
 renumberActivityEntries();
 updatePreferenceSelection();
 Object.keys(credentialEntryTypes).forEach(renumberCredentialEntries);
+
+// URL 파라미터로 워크스페이스 자동 오픈
+// ?workspace=open  → 작성 방식 선택 화면 (신규 작성)
+// ?workspace=edit  → 편집 단계 바로 진입 (이력서 상세 > 수정하기)
+const _wsParam = new URLSearchParams(location.search).get("workspace");
+if (_wsParam === "open") {
+  openWorkspace();
+} else if (_wsParam === "edit") {
+  overlay.classList.remove("hidden");
+  overlay.classList.add("flex");
+  document.body.style.overflow = "hidden";
+  startWorkspace();
+}

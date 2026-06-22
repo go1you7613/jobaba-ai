@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-MATCHING-RECOMMEND | 맞춤공고추천</title>
+  <link rel="stylesheet" href="../css/ai-service-screens.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body class="has-proto-bar">
+  <!-- 프로토타입 컨트롤 — 화면 영역 밖 고정 (인쇄 시 자동 숨김) -->
+  <div class="proto-fixed-bar" aria-hidden="true">
+    <span class="proto-bar-label">▶ 프로토타입</span>
+    <div class="state-switcher">
+      <button class="state-btn is-active" data-recommend-state="default" type="button">추천 결과</button>
+      <button class="state-btn" data-recommend-state="no-resume" type="button">이력서 없음</button>
+      <button class="state-btn" data-recommend-state="empty" type="button">결과 없음</button>
+      <button class="state-btn" data-recommend-state="loading" type="button">로딩</button>
+      <button class="state-btn" data-recommend-state="error" type="button">오류</button>
+    </div>
+  </div>
+
+  <main class="screen-shell">
+    <header class="user-topbar">
+      <a class="user-brand" href="#" aria-label="잡아바">
+        <span class="brand-mark">J</span>
+        JOBABA
+      </a>
+      <nav class="user-nav" aria-label="주요 메뉴">
+        <span>채용정보</span>
+        <span>지원정책</span>
+        <span class="is-active">취업활동</span>
+        <span>교육훈련</span>
+        <span>마이페이지</span>
+      </nav>
+      <div class="user-meta">홍길동 님 · 로그아웃</div>
+    </header>
+
+    <div class="user-layout">
+      <aside class="user-sidebar">
+        <h2>취업활동</h2>
+        <nav class="side-menu" aria-label="취업활동 메뉴">
+          <span>이력서관리</span>
+          <span>입사지원관리</span>
+          <span class="is-active">맞춤공고추천</span>
+          <span>관심공고</span>
+          <span>알림설정</span>
+        </nav>
+      </aside>
+
+      <section class="page-stack">
+        <div class="page-head">
+          <div>
+            <h1>맞춤공고추천</h1>
+            <p>대표 이력서와 회원정보를 기준으로 공공채용공고를 추천합니다.</p>
+          </div>
+          <a class="btn btn-primary" href="resume-list-ai.html">
+            <i class="icon" data-lucide="file-user"></i> 이력서 목록
+          </a>
+        </div>
+
+        <!-- 추천 기준 이력서 -->
+        <section class="summary-strip" aria-labelledby="recommendBaseTitle">
+          <div>
+            <div class="summary-title">
+              <span class="badge badge-ai">대표 이력서</span>
+              <strong id="recommendBaseTitle">공공기관 행정지원 이력서</strong>
+              <span class="badge badge-warn">입력완료율 46%</span>
+            </div>
+            <p class="meta-line">희망직종 행정사무 · 경기 양평군 · 정규직 · 장애인 취업우대 동의 완료</p>
+          </div>
+          <a class="btn" href="resume-list-ai.html?mode=select">
+            <i class="icon" data-lucide="refresh-cw"></i> 변경하기
+          </a>
+        </section>
+
+        <!-- 기본 상태: 추천 결과 -->
+        <!--
+          [1차 범위 안내] 지원정책·취업교육 추천은 정책/교육 메타데이터 태깅 기능
+          (JOBAIF-08-004, 2차)이 선행되어야 매칭이 가능하므로 1차에서는 제외한다.
+          1차는 공공채용공고 추천(JOBAIF-04-001~005, 05 파이프라인)만 노출한다.
+        -->
+        <div class="content-panel" data-recommend-view="default">
+          <div class="tab-inner">
+            <!-- 채용공고 추천 목록 (1차 단일 영역) -->
+            <div class="recommend-grid">
+              <article class="recommend-card">
+                <div class="card-meta">
+                  <span class="badge badge-ai">AI 추천</span>
+                  <span>양평군청</span>
+                  <span>D-5</span>
+                </div>
+                <h3>[양평군] 2026년 장애인일자리사업 참여자 모집공고</h3>
+                <div class="score-row">
+                  <div class="score-ring" style="--score:86"><span>86%</span></div>
+                  <p class="meta-line">희망직종, 경기 지역, 취업우대 조건이 일치합니다.</p>
+                </div>
+                <div class="reason-list">
+                  <span>행정지원</span><span>양평군</span><span>장애인 우대</span>
+                </div>
+                <a class="btn btn-primary" href="#">
+                  <i class="icon" data-lucide="external-link"></i> 공고 상세
+                </a>
+              </article>
+
+              <article class="recommend-card">
+                <div class="card-meta">
+                  <span class="badge badge-ai">AI 추천</span>
+                  <span>경기도일자리재단</span>
+                  <span>D-12</span>
+                </div>
+                <h3>공공기관 사무지원 기간제 근로자 채용</h3>
+                <div class="score-row">
+                  <div class="score-ring" style="--score:78"><span>78%</span></div>
+                  <p class="meta-line">고용형태와 직무 키워드가 기준 이력서와 높게 매칭됩니다.</p>
+                </div>
+                <div class="reason-list">
+                  <span>사무보조</span><span>정규/계약</span><span>문서작성</span>
+                </div>
+                <a class="btn btn-primary" href="#">
+                  <i class="icon" data-lucide="external-link"></i> 공고 상세
+                </a>
+              </article>
+
+              <article class="recommend-card">
+                <div class="card-meta">
+                  <span class="badge badge-info">보완 추천</span>
+                  <span>성남시</span>
+                  <span>D-9</span>
+                </div>
+                <h3>청년지원사업 운영 보조 인력 모집</h3>
+                <div class="score-row">
+                  <div class="score-ring" style="--score:64"><span>64%</span></div>
+                  <p class="meta-line">지역은 일치하지 않지만 정책 운영 경험과 직무가 유사합니다.</p>
+                </div>
+                <div class="reason-list">
+                  <span>정책운영</span><span>청년사업</span><span>경력 2건</span>
+                </div>
+                <a class="btn btn-primary" href="#">
+                  <i class="icon" data-lucide="external-link"></i> 공고 상세
+                </a>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- 빈 상태: 이력서 없음 -->
+        <section class="empty-panel" data-recommend-view="no-resume" aria-label="이력서 없음 안내">
+          <h3>AI 추천을 받으려면 이력서를 등록해 주세요.</h3>
+          <p>대표 이력서를 선택하면 공공채용공고 추천이 이력서 기준으로 제공됩니다.</p>
+          <a class="btn btn-primary" href="resume-write-ai.html">
+            <i class="icon" data-lucide="file-plus-2"></i> 이력서 작성하기
+          </a>
+        </section>
+
+        <!-- 빈 상태: 결과 없음 -->
+        <section class="empty-panel" data-recommend-view="empty" aria-label="추천 결과 없음 안내">
+          <h3>현재 조건에 맞는 추천 공고가 없습니다.</h3>
+          <p>희망직종, 고용형태, 관심키워드를 보완하면 더 많은 공고를 추천받을 수 있어요.</p>
+          <a class="btn btn-primary" href="resume-list-ai.html">
+            <i class="icon" data-lucide="file-edit"></i> 이력서 보완하기
+          </a>
+        </section>
+
+        <!-- 상태: 로딩 -->
+        <section class="status-panel" data-recommend-view="loading" aria-live="polite">
+          <h3>추천 목록을 불러오는 중입니다.</h3>
+          <p>대표 이력서와 회원정보를 기준으로 추천 결과를 계산하고 있습니다.</p>
+        </section>
+
+        <!-- 상태: 오류 -->
+        <section class="status-panel" data-recommend-view="error" aria-live="polite">
+          <h3>추천 결과를 불러오지 못했습니다.</h3>
+          <p>잠시 후 다시 시도하거나 이력서 기준 정보를 확인해 주세요.</p>
+          <button class="btn" type="button">
+            <i class="icon" data-lucide="rotate-cw"></i> 다시 시도
+          </button>
+        </section>
+      </section>
+    </div>
+  </main>
+  <script src="../js/ai-service-screens.js"></script>
+</body>
+</html>

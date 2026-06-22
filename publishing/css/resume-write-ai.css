@@ -100,22 +100,22 @@ body {
 
 /* Illustration / Neo-brutalist common styles */
 .illust-card {
-  border: 2px solid #1a1a1a;
-  box-shadow: 4px 4px 0 #1a1a1a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
   background: #ffffff;
   border-radius: 16px;
 }
 
 .illust-card-sm {
-  border: 2px solid #1a1a1a;
-  box-shadow: 2px 2px 0 #1a1a1a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
   background: #ffffff;
   border-radius: 12px;
 }
 
 .illust-input {
-  border: 2px solid #1a1a1a !important;
-  box-shadow: 2px 2px 0 #1a1a1a;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none;
   border-radius: 10px;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
@@ -123,7 +123,7 @@ body {
 .illust-input:focus {
   outline: none;
   border-color: #52c41a !important;
-  box-shadow: 2px 2px 0 #52c41a;
+  box-shadow: 0 0 0 2px rgba(82,196,26,0.15);
 }
 
 select.illust-input {
@@ -135,32 +135,32 @@ select.illust-input {
 }
 
 .illust-readonly {
-  border: 2px solid #1a1a1a;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
   background: #f1f5f9;
-  box-shadow: 2px 2px 0 #1a1a1a;
+  box-shadow: none;
   color: #475569;
 }
 
 button:not(.proto-btn) {
-  border: 2px solid #1a1a1a !important;
-  box-shadow: 3px 3px 0 #1a1a1a;
-  transition: box-shadow 0.1s, transform 0.1s;
+  border: 1px solid #d1d5db !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  transition: box-shadow 0.1s;
 }
 
 button:not(.proto-btn):hover {
-  box-shadow: 1px 1px 0 #1a1a1a;
-  transform: translate(2px, 2px);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+  transform: none;
 }
 
 button:not(.proto-btn):active {
-  box-shadow: 0 0 0 #1a1a1a;
-  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+  transform: none;
 }
 
 .illust-modal {
-  border: 3px solid #1a1a1a;
-  box-shadow: 8px 8px 0 #1a1a1a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
 }
 
 .job-select-scroll {
@@ -194,7 +194,7 @@ button:not(.proto-btn):active {
 .job-option {
   min-height: 48px;
   padding: 9px 12px;
-  border: 2px solid #1a1a1a !important;
+  border: 1px solid #e2e8f0 !important;
   border-radius: 10px;
   background: #ffffff;
   color: #237804;
@@ -202,7 +202,7 @@ button:not(.proto-btn):active {
   font-weight: 800;
   line-height: 1.25;
   word-break: keep-all;
-  box-shadow: 2px 2px 0 #1a1a1a !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06) !important;
 }
 
 .job-option.is-active,
@@ -219,17 +219,17 @@ button:not(.proto-btn):active {
 }
 
 .job-option:not(:disabled):hover {
-  box-shadow: 1px 1px 0 #1a1a1a !important;
-  transform: translate(1px, 1px) !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.10) !important;
+  transform: none !important;
 }
 
 .job-option:not(:disabled):active {
-  box-shadow: 0 0 0 #1a1a1a !important;
-  transform: translate(2px, 2px) !important;
+  box-shadow: 0 0 0 rgba(0,0,0,0) !important;
+  transform: none !important;
 }
 
 .job-back-btn {
-  border: 2px solid #1a1a1a !important;
+  border: 1px solid #e2e8f0 !important;
   box-shadow: none !important;
 }
 
@@ -265,10 +265,10 @@ button:not(.proto-btn):active {
   align-items: center;
   gap: 8px;
   min-height: 34px;
-  border: 2px solid #1a1a1a;
+  border: 1px solid #e2e8f0;
   border-radius: 999px;
   background: #389e0d;
-  box-shadow: 2px 2px 0 #1a1a1a;
+  box-shadow: none;
   padding: 6px 12px;
   color: #ffffff;
   font-size: 14px;
@@ -292,10 +292,10 @@ button:not(.proto-btn):active {
 
 .resume-preview-frame {
   overflow-x: auto;
-  border: 2px solid #1a1a1a;
+  border: 1px solid #e2e8f0;
   border-radius: 18px;
   background: #eef4fb;
-  box-shadow: 4px 4px 0 #1a1a1a;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
   padding: 20px;
 }
 
@@ -514,7 +514,7 @@ button:not(.proto-btn):active {
 .resume-preview-attachment-panel {
   width: min(100%, 820px);
   margin: 16px auto 0;
-  border: 2px solid #1a1a1a;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   background: #ffffff;
   padding: 14px 16px;
@@ -798,10 +798,10 @@ button:not(.proto-btn):active {
 .upload-loading-card {
   width: min(420px, 100%);
   padding: 28px;
-  border: 3px solid #1a1a1a;
+  border: 1px solid #e2e8f0;
   border-radius: 18px;
   background: #ffffff;
-  box-shadow: 8px 8px 0 #1a1a1a;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
   text-align: center;
 }
 
@@ -908,4 +908,17 @@ button:not(.proto-btn):active {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* JOBAIF-02-003 필수값 오류 상태 */
+.field-error-state {
+  outline: 2px solid #f87171 !important;
+  outline-offset: -1px;
+}
+.validate-error {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ef4444;
+  margin-top: 0.25rem;
+  line-height: 1.4;
 }

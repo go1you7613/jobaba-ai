@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-RESUME-LIST | 이력서 목록 AI 매칭 가능률</title>
+  <link rel="stylesheet" href="../css/ai-service-screens.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <main class="screen-shell">
+    <header class="user-topbar">
+      <a class="user-brand" href="#" aria-label="잡아바">
+        <span class="brand-mark">J</span>
+        JOBABA
+      </a>
+      <nav class="user-nav" aria-label="주요 메뉴">
+        <span>채용정보</span>
+        <span>지원정책</span>
+        <span class="is-active">취업활동</span>
+        <span>교육훈련</span>
+        <span>마이페이지</span>
+      </nav>
+      <div class="user-meta">홍길동 님 · 로그아웃</div>
+    </header>
+
+    <div class="user-layout">
+      <aside class="user-sidebar">
+        <h2>취업활동</h2>
+        <nav class="side-menu" aria-label="취업활동 메뉴">
+          <span class="is-active">이력서관리</span>
+          <span>입사지원관리</span>
+          <span>맞춤공고추천</span>
+          <span>관심공고</span>
+          <span>알림설정</span>
+        </nav>
+      </aside>
+
+      <section class="page-stack">
+        <div class="page-head">
+          <div>
+            <h1>이력서관리</h1>
+            <p>AI 매칭에 필요한 입력완료율과 보완 항목을 이력서별로 확인합니다.</p>
+          </div>
+          <a class="btn btn-primary" href="resume-write-ai.html">
+            <i class="icon" data-lucide="file-plus-2"></i> 이력서 작성
+          </a>
+        </div>
+
+        <!-- 대표 이력서 요약 -->
+        <section class="summary-strip" aria-labelledby="resumeBaseTitle">
+          <div>
+            <div class="summary-title">
+              <span class="badge badge-ai">대표 이력서</span>
+              <strong id="resumeBaseTitle">공공기관 행정지원 이력서</strong>
+              <span class="badge badge-warn">입력완료율 46%</span>
+            </div>
+            <p class="meta-line">대표 이력서는 맞춤공고추천과 공공채용 AI 추천의 기본 기준으로 사용됩니다.</p>
+          </div>
+          <a class="btn" href="matching-recommend.html">
+            <i class="icon" data-lucide="sparkles"></i> 맞춤공고추천
+          </a>
+        </section>
+
+        <!-- 선택 모드 안내 배너 (mode=select 진입 시 표시) -->
+        <div class="select-mode-banner" id="selectModeBanner" hidden aria-live="polite">
+          <i class="icon" data-lucide="info"></i>
+          <span>맞춤공고추천에 사용할 대표 이력서를 선택해 주세요.</span>
+          <a class="btn" href="matching-recommend.html">
+            <i class="icon" data-lucide="arrow-left"></i> 돌아가기
+          </a>
+        </div>
+
+        <!-- 이력서 목록 테이블 -->
+        <section class="resume-list-table-wrap" aria-label="이력서 목록">
+          <table class="resume-table" id="resumeTable">
+            <thead>
+              <tr>
+                <th scope="col">대표</th>
+                <th scope="col">이력서</th>
+                <th scope="col">최근 수정일</th>
+                <th scope="col">AI 매칭 입력완료율</th>
+                <th scope="col">부족 항목</th>
+                <th scope="col" class="select-mode-col" hidden>선택</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 대표 이력서 (입력완료율 46%, 보완 필요) -->
+              <tr data-resume-id="1" data-is-rep="true">
+                <td><span class="badge badge-ai rep-badge">대표</span></td>
+                <td>
+                  <a class="resume-title-link" href="resume-print-preview.html">
+                    <div class="resume-title">
+                      <strong>공공기관 행정지원 이력서</strong>
+                      <span>강조형 템플릿 · 경력기술서 포함</span>
+                    </div>
+                  </a>
+                </td>
+                <td>2026.06.18</td>
+                <td>
+                  <div class="rate-cell">
+                    <span class="badge badge-warn">46% · 보완 필요</span>
+                    <div class="progress-bar is-warning" aria-hidden="true" style="--rate:46%"><span></span></div>
+                  </div>
+                </td>
+                <td>
+                  <div class="reason-list">
+                    <span>희망연봉</span>
+                    <span>보유기술</span>
+                    <span>자격증</span>
+                    <span>자기소개서</span>
+                  </div>
+                </td>
+                <td class="select-mode-col" hidden>
+                  <span class="badge badge-ai">현재 대표</span>
+                </td>
+              </tr>
+
+              <!-- 일반 이력서 (입력완료율 71%, 추천 가능) -->
+              <tr data-resume-id="2" data-is-rep="false">
+                <td><span class="badge badge-muted rep-badge">일반</span></td>
+                <td>
+                  <a class="resume-title-link" href="resume-print-preview.html">
+                    <div class="resume-title">
+                      <strong>콘텐츠 운영 담당자 이력서</strong>
+                      <span>기본형 템플릿 · 포트폴리오 링크 포함</span>
+                    </div>
+                  </a>
+                </td>
+                <td>2026.04.16</td>
+                <td>
+                  <div class="rate-cell">
+                    <span class="badge badge-ai">71% · 추천 가능</span>
+                    <div class="progress-bar" aria-hidden="true" style="--rate:71%"><span></span></div>
+                  </div>
+                </td>
+                <td>
+                  <div class="reason-list">
+                    <span>희망근무지역</span>
+                    <span>상세 경력</span>
+                  </div>
+                </td>
+                <td class="select-mode-col" hidden>
+                  <button class="btn btn-primary btn-select-rep" type="button" data-resume-id="2" data-resume-name="콘텐츠 운영 담당자 이력서">
+                    <i class="icon" data-lucide="check"></i> 대표로 선택
+                  </button>
+                </td>
+              </tr>
+
+              <!-- 임시저장 이력서 (산정 전, 인쇄 불가) -->
+              <tr data-resume-id="3" data-is-rep="false">
+                <td><span class="badge badge-muted rep-badge">일반</span></td>
+                <td>
+                  <a class="resume-title-link" href="resume-print-preview.html">
+                    <div class="resume-title">
+                      <strong>청년지원사업 운영 이력서</strong>
+                      <span>템플릿 미선택 · 임시저장</span>
+                    </div>
+                  </a>
+                </td>
+                <td>2026.03.03</td>
+                <td>
+                  <div class="rate-cell">
+                    <span class="badge badge-muted">산정 전</span>
+                    <div class="progress-bar is-muted" aria-hidden="true" style="--rate:12%"><span></span></div>
+                  </div>
+                </td>
+                <td>
+                  <div class="reason-list">
+                    <span>희망직종</span>
+                    <span>근무지역</span>
+                    <span>경력사항</span>
+                    <span>보유기술</span>
+                  </div>
+                </td>
+                <td class="select-mode-col" hidden>
+                  <button class="btn btn-select-rep" type="button" data-resume-id="3" data-resume-name="청년지원사업 운영 이력서">
+                    <i class="icon" data-lucide="check"></i> 대표로 선택
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+    </div>
+  </main>
+  <script src="../js/ai-service-screens.js"></script>
+</body>
+</html>
