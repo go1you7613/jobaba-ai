@@ -12,7 +12,7 @@
 - 실제 개발 컴포넌트 설계가 아니라 퍼블리싱 기준을 정의한다.
 - 신규 스타일을 만들기보다 기존 잡아바 화면의 시각 체계를 우선한다.
 - 기존 화면에 AI 기능을 추가할 때는 버튼, 배너, 카드, 뱃지, 모달 단위로 작게 붙인다.
-- `resume-write-ai.html` 이후의 AI 이력서 프로토타입은 Tailwind CSS 유틸리티 기반으로 작성하고, 연두/그린 계열 AI 강조색과 검은 외곽선/오프셋 그림자를 결합한 일러스트형 네오브루탈리즘 스타일을 유지한다.
+- `resume-write-ai.html` 이후의 AI 이력서 프로토타입은 Tailwind CSS 유틸리티 기반으로 작성하고, 연두/그린 계열 AI 강조색과 소프트 카드 스타일을 결합한 클린 카드 UI를 유지한다.
 - 화면설계서 캡처용 프로토타입은 `1280px` 최대 폭과 `1280x760` 캡처 뷰포트를 기준으로 상하 스크롤이 생기지 않도록 정보 밀도와 카드 높이를 조정한다.
 
 ## 기존 서비스 통합 기준
@@ -53,8 +53,8 @@
   - Muted: `slate-500`
   - Weak/Prototype Label: `slate-400`
 - Border:
-  - Strong Outline: `#1a1a1a`
-  - Soft UI Border: Tailwind `slate-200`
+  - Default Border: `#e2e8f0` (Tailwind `slate-200`)
+  - Emphasis Border: `#cbd5e1` (Tailwind `slate-300`)
   - Focus/Primary Border: `#52c41a`
 - Surface:
   - Main Surface: `#ffffff`
@@ -67,14 +67,15 @@
 
 ### Shadow / Border
 
-- Card Shadow: `4px 4px 0px #1a1a1a`
-- Small Card Shadow: `2px 2px 0px #1a1a1a`
-- Large Modal Shadow: `8px 8px 0px #1a1a1a`
-- Ant/Modal Shadow Token: `6px 6px 0px #1a1a1a`
-- Strong Border: `2px solid #1a1a1a`
-- Modal Border: `3px solid #1a1a1a`
-- Hover State: shadow offset reduces and element translates by `2px, 2px`
-- Active State: shadow becomes `0`, element translates by `3px, 3px`
+- Card Shadow: `0 1px 4px rgba(0,0,0,0.08)`
+- Small Card Shadow: `0 1px 2px rgba(0,0,0,0.06)`
+- Large Modal Shadow: `0 4px 24px rgba(0,0,0,0.12)`
+- Default Border: `1px solid #e2e8f0`
+- Emphasis Border: `1px solid #cbd5e1`
+- Modal Border: `1px solid #e2e8f0`
+- Focus Ring: `0 0 0 2px rgba(82,196,26,0.15)`
+- Hover State: shadow deepens slightly, translate 없음
+- Active State: shadow 감소, translate 없음
 
 ### Typography
 
@@ -109,23 +110,23 @@
   - 활성 단계는 연두/그린 배경과 강조 테두리를 사용한다.
 - Search/Input:
   - `.illust-input` 패턴을 사용한다.
-  - `2px` 검은 외곽선, `2px 2px 0 #1a1a1a` 그림자, `10px` radius.
-  - focus 시 테두리와 그림자를 `#52c41a`로 전환한다.
+  - `1px solid #cbd5e1` 테두리, 그림자 없음, `10px` radius.
+  - focus 시 테두리를 `#52c41a`로, focus ring `0 0 0 2px rgba(82,196,26,0.15)`을 적용한다.
 - Button:
-  - 기본 버튼은 둥근 pill 또는 rounded button을 사용하되, `2px` 검은 외곽선과 `3px 3px 0 #1a1a1a` 그림자를 적용한다.
-  - Primary는 `#52c41a` 또는 `#389e0d` 배경에 흰색 텍스트를 사용한다.
-  - Outline은 흰색 배경, 그린 텍스트, 강한 검은 외곽선을 사용한다.
-  - hover/active 시 그림자와 위치가 함께 움직이는 눌림 효과를 제공한다.
+  - 기본 버튼은 둥근 pill 또는 rounded button을 사용한다.
+  - Primary는 `#52c41a` 또는 `#389e0d` 배경에 흰색 텍스트, `1px solid #d1d5db` 테두리, 소프트 쉐도우를 사용한다.
+  - Outline은 흰색 배경, 그린 텍스트, `1px solid #cbd5e1` 테두리를 사용한다.
+  - hover 시 쉐도우가 살짝 강조되며 translate 효과는 사용하지 않는다.
   - `.proto-btn`은 프로토타입 컨트롤 전용으로 일반 버튼 그림자 규칙에서 제외한다.
 - Card/List Item:
-  - `.illust-card`: 흰색 배경, `2px solid #1a1a1a`, `16px` radius, `4px 4px 0 #1a1a1a`.
-  - `.illust-card-sm`: 흰색 또는 `#fafff5` 배경, `12px` radius, `2px 2px 0 #1a1a1a`.
+  - `.illust-card`: 흰색 배경, `1px solid #e2e8f0`, `16px` radius, `0 1px 4px rgba(0,0,0,0.08)`.
+  - `.illust-card-sm`: 흰색 또는 `#fafff5` 배경, `12px` radius, `0 1px 2px rgba(0,0,0,0.06)`.
   - 캡처용 목록은 세로 리스트보다 3열/5열 카드 요약을 우선해 상하 스크롤을 줄인다.
 - Tab:
   - 좌측 단계 탭은 최소 높이 `46px`, grid `28px 1fr auto` 구조.
   - 활성 탭은 pale green 배경과 그린 텍스트를 사용한다.
 - Modal:
-  - `.illust-modal`: `3px solid #1a1a1a`, `8px 8px 0 #1a1a1a`, `16px` radius.
+  - `.illust-modal`: `1px solid #e2e8f0`, `0 4px 24px rgba(0,0,0,0.12)`, `16px` radius.
   - 폭은 `max-width: 1280px`.
   - 워크스페이스 모달은 overlay 안에서 `height: 100%`, `min-height: 0`, `max-height: calc(100vh - prototype-control-height)` 체인을 유지한다.
   - 내부 body, 좌측 단계 패널, 우측 작성 영역, 전환형 하위 화면은 공통으로 `height: 100%`와 `min-height: 0`을 적용해 특정 화면만 높이가 끊기지 않게 한다.
@@ -152,9 +153,9 @@
   - 희망직무/직종 선택 화면은 별도 민트 계열 UI를 만들지 않고 AI 이력서 프로토타입 공통 테마를 따른다.
   - 검색 입력은 `.illust-input` 패턴을 사용한다.
   - 대분류, 중분류, 소분류 영역은 `.illust-card-sm` 기반의 pale green 카드로 구분한다.
-  - 직종 선택 버튼은 흰색 배경, `2px` 검은 외곽선, `2px 2px 0 #1a1a1a` 그림자를 사용한다.
+  - 직종 선택 버튼은 흰색 배경, `1px solid #e2e8f0` 테두리, 소프트 쉐도우를 사용한다.
   - 선택/활성 상태는 `#52c41a` 배경과 흰색 텍스트를 사용한다.
-  - 선택된 직종 chip은 `#389e0d` 배경, 검은 외곽선, pill 형태를 사용하며 최대 3개 선택 정책을 화면에 유지한다.
+  - 선택된 직종 chip은 `#389e0d` 배경, `1px solid #e2e8f0` 테두리, pill 형태를 사용하며 최대 3개 선택 정책을 화면에 유지한다.
 - Admin Review Section:
   - 관리자 검수 화면에도 동일한 카드/외곽선 규칙을 사용할 수 있으나, 테이블 밀도가 필요한 경우 그림자를 줄이고 외곽선만 유지한다.
 
@@ -193,11 +194,11 @@
 - 중심 색상은 `#52c41a`, 보조 색상은 `#95de64`, `#b7eb8f`, `#ffd666`.
 - 일러스트 박스는 둥근 모서리 `24px`, 밝은 gradient 배경, 충분한 내부 여백을 사용한다.
 
-### Neo-Brutalist Treatment
+### Card Style Treatment
 
-- 모든 주요 카드/버튼/입력/모달은 검은 외곽선과 오프셋 그림자를 사용한다.
-- 이 효과는 AI 프로토타입의 시각적 개성으로 사용하되, 실제 운영 화면 삽입 시 과도하면 AI 영역 내부로 제한한다.
-- 프로토타입 컨트롤에는 이 효과를 적용하지 않는다.
+- 모든 주요 카드/버튼/입력/모달은 `1px solid #e2e8f0` 테두리와 소프트 쉐도우를 사용한다.
+- 외곽선은 레이아웃 구분 용도에 한정하며, 시각적 무게감보다 콘텐츠 가독성을 우선한다.
+- 프로토타입 컨트롤(`.proto-btn`)에는 이 규칙을 적용하지 않는다.
 
 ## Accessibility Checklist
 

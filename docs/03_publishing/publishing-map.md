@@ -20,13 +20,14 @@ Figma 화면설계서에도 동일한 화면ID를 사용한다. 고객 제출용
 
 | 화면ID | 화면명 | 관련 기능ID | Figma 프레임 | 퍼블리싱 파일 | 상태 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- |
-| S-RESUME-WRITE | 이력서 작성 AI 확장 | JOBAIF-01-001, JOBAIF-01-002, JOBAIF-01-003, JOBAIF-02-001, JOBAIF-03-001, JOBAIF-03-002, JOBAIF-03-003 | 기존 캡처 `349:251` | `publishing/html/resume-write-ai.html` | 검토필요 | Description 초안: `docs/02_design/figma-resume-write-description.md`; 로컬 미리보기 `/html/resume-write-ai.html` |
+| S-MAIN-LOGIN | 로그인 후 메인 AI 매칭 배너 | JOBAIF-03-004 | 예정 | `publishing/html/main-ai-banner.html` | 검토필요 | 로그인 후 메인에서 점수/상태 요약과 다음 행동 CTA 노출 |
+| S-RESUME-WRITE | 이력서 작성 AI 확장 | JOBAIF-01-001, JOBAIF-01-002, JOBAIF-01-003, JOBAIF-02-001, JOBAIF-03-001, JOBAIF-03-002, JOBAIF-03-003, JOBAIF-03-004 | 기존 캡처 `349:251` | `publishing/html/resume-write-ai.html` | 검토필요 | Description 초안: `docs/02_design/figma-resume-write-description.md`; 매칭률 향상 UX 노션 기준 반영 필요; 로컬 미리보기 `/html/resume-write-ai.html` |
 | S-RESUME-AI-WORKSPACE | AI 이력서 작성 워크스페이스 | JOBAIF-01-002, JOBAIF-02-001, JOBAIF-02-002 | 예정 | `publishing/html/resume-ai-writer-workspace.html` | 검토필요 | 기존 모달안 대체 검토용 정적 프로토타입 |
 | S-RESUME-PARSE | 이력서 AI 파싱 결과 확인 | JOBAIF-02-001~005 | 예정 | `publishing/html/resume-parse-review.html` | 예정 | 업로드/파싱/수정/반영 흐름 |
-| S-RESUME-EDIT | 이력서 보기/수정 AI 확장 | JOBAIF-02-003, JOBAIF-03-001, JOBAIF-03-002, JOBAIF-03-003 | 예정 | `publishing/html/resume-edit-ai.html` | 예정 | 누락 항목 배너와 진행 현황 |
-| S-MYPAGE-DASHBOARD | 마이페이지 정보 부족 배너 | JOBAIF-03-004 | 예정 | `publishing/html/mypage-ai-banner.html` | 예정 | 기존 대시보드 삽입 예시 |
-| S-MATCHING-RECOMMEND | 맞춤공고추천 | JOBAIF-04-006, JOBAIF-04-007 | 예정 | `publishing/html/matching-recommend.html` | 예정 | 공공채용/정책/교육 탭 |
-| S-ADMIN-JOB-DETAIL | 관리자 공공일자리 AI 파싱 | JOBAIF-05-001~006 | 예정 | `publishing/html/admin-job-ai-parse.html` | 예정 | 관리자 상세/등록 화면 확장 |
+| S-RESUME-EDIT | 이력서 보기/수정 AI 확장 | JOBAIF-02-003, JOBAIF-03-001, JOBAIF-03-002, JOBAIF-03-003, JOBAIF-03-004 | 예정 | `publishing/html/resume-edit-ai.html` | 예정 | 누락 항목 배너, 원형 게이지, 10개 항목/28점 진행 현황 |
+| S-MYPAGE-DASHBOARD | 마이페이지 정보 부족 배너 | JOBAIF-03-004 | 예정 | `publishing/html/mypage-ai-banner.html` | 검토필요 | 기존 대시보드 삽입 예시, 클릭 시 보완 항목 패널 표시 |
+| S-MATCHING-RECOMMEND | 맞춤공고추천 | JOBAIF-04-006, JOBAIF-04-007 | 예정 | `publishing/html/matching-recommend.html` | 검토필요 | 공공채용/정책/교육 탭, 추천/이력서 없음/결과 없음/로딩/오류 상태 |
+| S-ADMIN-JOB-DETAIL | 관리자 공공일자리 AI 파싱 | JOBAIF-05-001~006 | 예정 | `publishing/html/admin-job-ai-parse.html` | 검토필요 | 공고 첨부파일 업로드, 파싱 진행 상태, AI 파싱 결과 검수/수정 |
 
 ## 2차 퍼블리싱 대상
 
@@ -34,7 +35,7 @@ Figma 화면설계서에도 동일한 화면ID를 사용한다. 고객 제출용
 | --- | --- | --- | --- | --- | --- | --- |
 | S-PUBLIC-JOB-LIST | 공공채용 목록 AI 추천 표시 | JOBAIF-07-001 | 예정 | `publishing/html/public-job-list-ai.html` | 예정 | 추천 뱃지/매칭률 |
 | S-PUBLIC-JOB-DETAIL | 공공일자리 상세 추천 사유 | JOBAIF-07-002 | 예정 | `publishing/html/public-job-detail-ai.html` | 예정 | 매칭점수/추천사유/부족항목 |
-| S-RESUME-LIST | 이력서 목록 AI 매칭 가능률 | JOBAIF-07-003 | 예정 | `publishing/html/resume-list-ai.html` | 예정 | 목록 컬럼/뱃지 |
+| S-RESUME-LIST | 이력서 목록 AI 매칭 가능률 | JOBAIF-07-003 | 예정 | `publishing/html/resume-list-ai.html` | 검토필요 | 목록 컬럼/뱃지, 입력완료율, 보완 항목, 인쇄 미리보기 |
 | S-ADMIN-RECOMMEND | 취업추천서비스 관리 AI 결과 | JOBAIF-08-001 | 예정 | `publishing/html/admin-recommend-ai.html` | 예정 | 관리자 조회 화면 |
 | S-ADMIN-STATS | AI 추천 성과 통계 | JOBAIF-08-002 | 예정 | `publishing/html/admin-ai-stats.html` | 예정 | 기존 통계 화면 흡수 |
 | S-CITY-MATCHING | 시군 관리자 매칭 현황 | JOBAIF-06-001, JOBAIF-06-002 | 예정 | `publishing/html/city-matching-ai.html` | 예정 | 목록/알림 발송 |
